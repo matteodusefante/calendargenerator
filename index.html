@@ -312,6 +312,16 @@
     .snowflake-left { left: 11.5px; }
     .snowflake-right { right: 11.5px; }
 
+    /* Full-page vector SVG frame layer for alternate framing styles */
+    .page-frame-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
     /* =========================================================================
        INNER CONTENT LAYOUT (Strictly locked coordinates for table alignment)
        ========================================================================= */
@@ -610,6 +620,21 @@
           />
         </label>
       </div>
+
+      <div class="toolbar-group">
+        <label for="frameStyleSelect">
+          Frame:
+          <select id="frameStyleSelect" title="Select framing style applied to all 12 months">
+            <option value="vintage">Classic Sprigs &amp; Snowflakes</option>
+            <option value="double-square">Double Hairline</option>
+            <option value="art-deco">Art Deco Stepped</option>
+            <option value="corner-brackets">Crop &amp; Brackets</option>
+            <option value="bookplate">Notched Bookplate</option>
+            <option value="botanical">Laurel Botanical</option>
+            <option value="beaded-filigree">Beaded Filigree</option>
+          </select>
+        </label>
+      </div>
     </div>
 
     <!-- Bulk uploaded thumbnails (click any thumbnail to assign to the current month) -->
@@ -643,6 +668,16 @@
           month: "Month:", selectImage: "Select Image", removeImage: "Remove Image", loadMultiple: "Load Multiple (12+)",
           printCurrent: "Print Current Month", printAll: "Print All 12 Months", redDates: "Red dates (dd/mm):",
           redPlaceholder: "e.g. 25/12, 01/01 14/02", redTitle: "Enter dates in dd/mm format separated by commas or spaces",
+          frame: "Frame:", frameTitle: "Select framing style applied to all 12 months",
+          frameOptions: {
+            vintage: "Classic Sprigs & Snowflakes",
+            "double-square": "Double Hairline",
+            "art-deco": "Art Deco Stepped",
+            "corner-brackets": "Crop & Brackets",
+            bookplate: "Notched Bookplate",
+            botanical: "Laurel Botanical",
+            "beaded-filigree": "Beaded Filigree"
+          },
           galleryHint: "Click any image below to assign it to the current month.", autoAssign: "Auto-Assign Jan–Dec", clearGallery: "Clear Gallery",
           previousTitle: "Previous month", nextTitle: "Next month", loadTitle: "Select up to 12+ images at once",
           photoTitle: "Click or drag & drop your image", photoEmpty: "Drop or select",
@@ -658,6 +693,16 @@
           month: "Mese:", selectImage: "Scegli immagine", removeImage: "Rimuovi immagine", loadMultiple: "Carica immagini (12+)",
           printCurrent: "Stampa mese corrente", printAll: "Stampa tutti i 12 mesi", redDates: "Date in rosso (gg/mm):",
           redPlaceholder: "es. 25/12, 01/01 14/02", redTitle: "Inserisci le date nel formato gg/mm, separate da virgole o spazi",
+          frame: "Cornice:", frameTitle: "Seleziona lo stile della cornice applicato a tutti i 12 mesi",
+          frameOptions: {
+            vintage: "Classica con fiocchi",
+            "double-square": "Doppia linea",
+            "art-deco": "Art Déco geometrica",
+            "corner-brackets": "Angoli minimal",
+            bookplate: "Ex libris smerlata",
+            botanical: "Alloro botanico",
+            "beaded-filigree": "Filigrana perlata"
+          },
           galleryHint: "Fai clic su un'immagine qui sotto per assegnarla al mese corrente.", autoAssign: "Assegna gen–dic", clearGallery: "Svuota galleria",
           previousTitle: "Mese precedente", nextTitle: "Mese successivo", loadTitle: "Seleziona fino a 12 o più immagini",
           photoTitle: "Fai clic o trascina qui l'immagine", photoEmpty: "Trascina o seleziona",
@@ -684,6 +729,7 @@
         jan1Weekday: 4, // 0 = Mon ... 4 = Fri (Jan 1, 2027 is Friday)
         isLeapYear: false,
         currentMonth: 0,
+        frameStyle: "vintage",
         customRedDates: new Set() // Stores normalized "day/month" strings like "25/12"
       };
 
@@ -692,6 +738,7 @@
       const jan1WeekdaySelect = document.getElementById("jan1WeekdaySelect");
       const leapYearCheckbox = document.getElementById("leapYearCheckbox");
       const redDatesInput = document.getElementById("redDatesInput");
+      const frameStyleSelect = document.getElementById("frameStyleSelect");
       const prevMonthBtn = document.getElementById("prevMonthBtn");
       const nextMonthBtn = document.getElementById("nextMonthBtn");
       const monthSelect = document.getElementById("monthSelect");
@@ -842,17 +889,152 @@
       }
 
       /**
-       * Builds a complete, standalone printable calendar page element for a month.
+       * Mirrors a top-left SVG corner motif across all four corners of the 720x980 page.
        */
-      function buildPageElement(monthIndex, interactive) {
-        const monthName = MONTHS[monthIndex];
-        const imgSrc = monthImages[monthIndex] || "";
-        const hasImg = Boolean(imgSrc);
-        const tr = t();
+      function mirrorFourCorners(cornerMarkup) {
+        return `
+          <g>${cornerMarkup}</g>
+          <g transform="translate(720,0) scale(-1,1)">${cornerMarkup}</g>
+          <g transform="translate(0,980) scale(1,-1)">${cornerMarkup}</g>
+          <g transform="translate(720,980) scale(-1,-1)">${cornerMarkup}</g>
+        `;
+      }
 
-        const page = document.createElement("main");
-        page.className = "calendar-page";
-        page.innerHTML = `
+      /**
+       * Generates the outer decorative framing markup for the selected frame style.
+       */
+      function createFrameMarkup(styleId) {
+        if (styleId === "double-square") {
+          return `
+            <svg class="page-frame-svg" viewBox="0 0 720 980" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="24" y="24" width="672" height="932" style="stroke: var(--frame-line);" stroke-width="1.5" />
+              <rect x="34" y="34" width="652" height="912" style="stroke: var(--photo-inner);" stroke-width="1.15" />
+              ${mirrorFourCorners(`
+                <rect x="24" y="24" width="18" height="18" style="fill: var(--page-bg); stroke: var(--ornament);" stroke-width="1.4" />
+                <rect x="30" y="30" width="6" height="6" style="fill: var(--ornament);" />
+              `)}
+            </svg>
+          `;
+        }
+
+        if (styleId === "art-deco") {
+          const decoDiamond = `
+            <polygon points="20,20 26,26 20,32 14,26" fill="none" style="stroke: var(--ornament);" stroke-width="1.25" />
+          `;
+          return `
+            <svg class="page-frame-svg" viewBox="0 0 720 980" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <!-- Continuous outer stepped frame (uniform color & thickness through corners) -->
+              <path d="M20 436 L20 36 L36 36 L36 20 L684 20 L684 36 L700 36 L700 436" fill="none" style="stroke: var(--frame-line);" stroke-width="1.7" />
+              <path d="M20 544 L20 944 L36 944 L36 960 L684 960 L684 944 L700 944 L700 544" fill="none" style="stroke: var(--frame-line);" stroke-width="1.7" />
+              <!-- Continuous inner stepped frame (uniform color & thickness through corners) -->
+              <path d="M28 456 L28 44 L44 44 L44 28 L676 28 L676 44 L692 44 L692 456" fill="none" style="stroke: var(--photo-inner);" stroke-width="1.1" />
+              <path d="M28 524 L28 936 L44 936 L44 952 L676 952 L676 936 L692 936 L692 524" fill="none" style="stroke: var(--photo-inner);" stroke-width="1.1" />
+              ${mirrorFourCorners(decoDiamond)}
+              <polygon points="20,470 26,490 20,510 14,490" style="fill: var(--header-bg); stroke: var(--ornament);" stroke-width="1.35" />
+              <polygon points="700,470 706,490 700,510 694,490" style="fill: var(--header-bg); stroke: var(--ornament);" stroke-width="1.35" />
+            </svg>
+          `;
+        }
+
+        if (styleId === "corner-brackets") {
+          const bracket = `
+            <path d="M24 96 L24 24 L96 24" fill="none" style="stroke: var(--ornament);" stroke-width="1.9" stroke-linecap="square" />
+            <path d="M33 68 L33 33 L68 33" fill="none" style="stroke: var(--frame-line);" stroke-width="1.1" />
+            <circle cx="24" cy="24" r="2.8" style="fill: var(--ornament);" />
+          `;
+          return `
+            <svg class="page-frame-svg" viewBox="0 0 720 980" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              ${mirrorFourCorners(bracket)}
+              <line x1="276" y1="24" x2="340" y2="24" style="stroke: var(--photo-inner);" stroke-width="1.25" />
+              <line x1="380" y1="24" x2="444" y2="24" style="stroke: var(--photo-inner);" stroke-width="1.25" />
+              <polygon points="360,19.5 364.5,24 360,28.5 355.5,24" style="fill: var(--ornament);" />
+              <line x1="276" y1="956" x2="340" y2="956" style="stroke: var(--photo-inner);" stroke-width="1.25" />
+              <line x1="380" y1="956" x2="444" y2="956" style="stroke: var(--photo-inner);" stroke-width="1.25" />
+              <polygon points="360,951.5 364.5,956 360,960.5 355.5,956" style="fill: var(--ornament);" />
+              <line x1="16" y1="490" x2="34" y2="490" style="stroke: var(--frame-line);" stroke-width="1.4" />
+              <line x1="686" y1="490" x2="704" y2="490" style="stroke: var(--frame-line);" stroke-width="1.4" />
+            </svg>
+          `;
+        }
+
+        if (styleId === "bookplate") {
+          const outerPath = "M56 22 L664 22 A34 34 0 0 0 698 56 L698 924 A34 34 0 0 0 664 958 L56 958 A34 34 0 0 0 22 924 L22 56 A34 34 0 0 0 56 22 Z";
+          const innerPath = "M60 31 L660 31 A38 38 0 0 0 689 60 L689 920 A38 38 0 0 0 660 949 L60 949 A38 38 0 0 0 31 920 L31 60 A38 38 0 0 0 60 31 Z";
+          const star = (cx) => `
+            <circle cx="${cx}" cy="490" r="13" style="fill: var(--page-bg); stroke: var(--ornament);" stroke-width="1.35" />
+            <path d="M${cx} 480.5 L${cx + 2.6} 487.4 L${cx + 9.5} 490 L${cx + 2.6} 492.6 L${cx} 499.5 L${cx - 2.6} 492.6 L${cx - 9.5} 490 L${cx - 2.6} 487.4 Z" style="fill: var(--ornament);" />
+          `;
+          return `
+            <svg class="page-frame-svg" viewBox="0 0 720 980" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="${outerPath}" fill="none" style="stroke: var(--frame-line);" stroke-width="1.6" />
+              <path d="${innerPath}" fill="none" style="stroke: var(--photo-inner);" stroke-width="1.1" />
+              ${mirrorFourCorners(`<circle cx="31" cy="31" r="3" style="fill: var(--ornament);" />`)}
+              ${star(22)}
+              ${star(698)}
+            </svg>
+          `;
+        }
+
+        if (styleId === "botanical") {
+          // Leaves are exact x <-> y reflections across the 45° corner diagonal (y = x).
+          const laurel = `
+            <rect x="16" y="16" width="68" height="68" style="fill: var(--page-bg);" />
+            <path d="M26 84 Q26 26 84 26" fill="none" style="stroke: var(--ornament);" stroke-width="1.45" stroke-linecap="round" />
+            <path d="M29.6 58.6 C19 51 18.5 39.5 27 34.5 C31 42 31.5 51 29.6 58.6 Z" style="fill: var(--header-bg); stroke: var(--ornament);" stroke-width="1.15" />
+            <path d="M58.6 29.6 C51 19 39.5 18.5 34.5 27 C42 31 51 31.5 58.6 29.6 Z" style="fill: var(--header-bg); stroke: var(--ornament);" stroke-width="1.15" />
+            <path d="M38.5 38.5 C36 26 26 19.5 18 18 C19.5 26 26 36 38.5 38.5 Z" style="fill: var(--ornament); fill-opacity: 0.28; stroke: var(--ornament);" stroke-width="1.1" />
+            <circle cx="48" cy="48" r="2.2" style="fill: var(--ornament);" />
+            <circle cx="92" cy="26" r="1.9" style="fill: var(--ornament);" />
+            <circle cx="26" cy="92" r="1.9" style="fill: var(--ornament);" />
+          `;
+          const cluster = (cx) => `
+            <rect x="${cx - 8}" y="464" width="16" height="52" style="fill: var(--page-bg);" />
+            <circle cx="${cx}" cy="490" r="4.2" fill="none" style="stroke: var(--ornament);" stroke-width="1.35" />
+            <circle cx="${cx}" cy="476" r="2.1" style="fill: var(--ornament);" />
+            <circle cx="${cx}" cy="504" r="2.1" style="fill: var(--ornament);" />
+          `;
+          return `
+            <svg class="page-frame-svg" viewBox="0 0 720 980" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="26" y="26" width="668" height="928" style="stroke: var(--frame-line);" stroke-width="1.35" />
+              ${mirrorFourCorners(laurel)}
+              ${cluster(26)}
+              ${cluster(694)}
+            </svg>
+          `;
+        }
+
+        if (styleId === "beaded-filigree") {
+          // Perfectly circular corner bead centered at (34, 34), tangent to the
+          // outer frame lines (x=24, y=24), with the inner dot centered exactly
+          // on the intersection of the horizontal and vertical bead tracks.
+          const cornerBead = `
+            <circle cx="34" cy="34" r="10" style="fill: var(--page-bg); stroke: var(--frame-line);" stroke-width="1.5" />
+            <circle cx="34" cy="34" r="2.2" style="fill: var(--ornament);" />
+          `;
+          const clasp = (cx) => `
+            <rect x="${cx - 8}" y="466" width="16" height="48" style="fill: var(--page-bg);" />
+            <path d="M${cx} 470 Q${cx + 8} 490 ${cx} 510 Q${cx - 8} 490 ${cx} 470 Z" fill="none" style="stroke: var(--ornament);" stroke-width="1.35" />
+            <circle cx="${cx}" cy="490" r="2.1" style="fill: var(--ornament);" />
+          `;
+          return `
+            <svg class="page-frame-svg" viewBox="0 0 720 980" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="24" y="24" width="672" height="932" rx="10" ry="10" style="stroke: var(--frame-line);" stroke-width="1.5" />
+              <!-- Perfectly round beaded inner lines (0.01 + 7.99 = exact 8px spacing) -->
+              <line x1="56" y1="34" x2="664" y2="34" style="stroke: var(--ornament);" stroke-width="2.1" stroke-dasharray="0.01 7.99" stroke-linecap="round" />
+              <line x1="56" y1="946" x2="664" y2="946" style="stroke: var(--ornament);" stroke-width="2.1" stroke-dasharray="0.01 7.99" stroke-linecap="round" />
+              <line x1="34" y1="56" x2="34" y2="456" style="stroke: var(--ornament);" stroke-width="2.1" stroke-dasharray="0.01 7.99" stroke-linecap="round" />
+              <line x1="34" y1="524" x2="34" y2="924" style="stroke: var(--ornament);" stroke-width="2.1" stroke-dasharray="0.01 7.99" stroke-linecap="round" />
+              <line x1="686" y1="56" x2="686" y2="456" style="stroke: var(--ornament);" stroke-width="2.1" stroke-dasharray="0.01 7.99" stroke-linecap="round" />
+              <line x1="686" y1="524" x2="686" y2="924" style="stroke: var(--ornament);" stroke-width="2.1" stroke-dasharray="0.01 7.99" stroke-linecap="round" />
+              ${mirrorFourCorners(cornerBead)}
+              ${clasp(24)}
+              ${clasp(696)}
+            </svg>
+          `;
+        }
+
+        // Default: "vintage" (original broken-line frame, corner sprigs & side snowflakes)
+        return `
           <div class="outer-frame-lines" aria-hidden="true">
             <div class="line-top"></div>
             <div class="line-bottom"></div>
@@ -868,6 +1050,22 @@
           ${createCornerSvg("corner-br")}
           ${createSnowflakeSvg("snowflake-left")}
           ${createSnowflakeSvg("snowflake-right")}
+        `;
+      }
+
+      /**
+       * Builds a complete, standalone printable calendar page element for a month.
+       */
+      function buildPageElement(monthIndex, interactive) {
+        const monthName = MONTHS[monthIndex];
+        const imgSrc = monthImages[monthIndex] || "";
+        const hasImg = Boolean(imgSrc);
+        const tr = t();
+
+        const page = document.createElement("main");
+        page.className = "calendar-page";
+        page.innerHTML = `
+          ${createFrameMarkup(state.frameStyle)}
 
           <div class="content-layer">
             <header class="calendar-header">
@@ -1068,10 +1266,29 @@
         renderSingleMonth();
       });
 
+      /**
+       * Renders all 12 printable months into the off-screen print container.
+       */
+      function renderAllMonths() {
+        printAllContainer.innerHTML = "";
+        for (let m = 0; m < 12; m++) {
+          printAllContainer.appendChild(buildPageElement(m, false));
+        }
+      }
+
       // Custom red dates input (dd/mm separated by comma or space)
       redDatesInput.addEventListener("input", (e) => {
         state.customRedDates = parseRedDates(e.target.value);
         renderSingleMonth();
+      });
+
+      // Frame style selector (applies to current view and all 12 printable pages)
+      frameStyleSelect.addEventListener("change", (e) => {
+        state.frameStyle = e.target.value;
+        renderSingleMonth();
+        if (printAllContainer.childElementCount > 0) {
+          renderAllMonths();
+        }
       });
 
       // Month switcher
@@ -1136,10 +1353,7 @@
 
       // Print all 12 months with identical alignment & page breaks
       printAllBtn.addEventListener("click", () => {
-        printAllContainer.innerHTML = "";
-        for (let m = 0; m < 12; m++) {
-          printAllContainer.appendChild(buildPageElement(m, false));
-        }
+        renderAllMonths();
         document.body.classList.add("print-all-mode");
         window.print();
       });
@@ -1167,8 +1381,13 @@
         setLabelText('label[for="jan1WeekdaySelect"]', tr.jan1);
         setLabelText('label[for="monthSelect"]', tr.month);
         setLabelText('label[for="redDatesInput"]', tr.redDates);
+        setLabelText('label[for="frameStyleSelect"]', tr.frame);
         document.querySelectorAll("#jan1WeekdaySelect option").forEach((o, i) => o.textContent = tr.weekdays[i]);
         document.querySelectorAll("#monthSelect option").forEach((o, i) => o.textContent = tr.monthOptions[i]);
+        document.querySelectorAll("#frameStyleSelect option").forEach((o) => {
+          if (tr.frameOptions[o.value]) o.textContent = tr.frameOptions[o.value];
+        });
+        frameStyleSelect.title = tr.frameTitle;
         const leapLabel = document.querySelector('label[for="leapYearCheckbox"]');
         const leapText = leapLabel && Array.from(leapLabel.childNodes).find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
         if (leapText) leapText.textContent = " " + tr.leap;
