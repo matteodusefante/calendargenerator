@@ -1,1199 +1,1198 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
- <meta charset="UTF-8" />
- <meta name="viewport" content="width=device-width, initial-scale=1.0" />
- <title>Calendar Generator</title>
- <!-- Classic vintage serif fonts matching the original calendar -->
- <link rel="preconnect" href="https://fonts.googleapis.com" />
- <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
- <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendar Generator</title>
+  <!-- Classic vintage serif fonts matching the original calendar -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
 
- <style>
- /* =========================================================================
- EXACT VINTAGE COLOR PALETTE
- Matches the original image: pure white page, warm taupe frames,
- espresso-charcoal serif text, and soft cream table header.
- ========================================================================= */
- :root {
- --page-bg: #FFFFFF;
- --screen-bg: #F3F2EE;
- --frame-line: #B2A68E; /* Outer broken-line frame */
- --ornament: #9A8F79; /* Corner sprigs & side snowflakes */
- --text-primary: #363026; /* Espresso-charcoal title, year, headers, dates */
- --photo-outer: #C4B9A3; /* Double-line photo frame outer border */
- --photo-inner: #DED5C5; /* Double-line photo frame inner border */
- --table-border: #C4B9A3; /* Calendar grid lines */
- --header-bg: #FAF6F0; /* Warm cream MON–SUN header tint */
- --holiday-red: #B3261E; /* Tasteful classic red for Sundays & custom dates */
- }
+  <style>
+    /* =========================================================================
+       EXACT VINTAGE COLOR PALETTE
+       Matches the original image: pure white page, warm taupe frames,
+       espresso-charcoal serif text, and soft cream table header.
+       ========================================================================= */
+    :root {
+      --page-bg: #FFFFFF;
+      --screen-bg: #F3F2EE;
+      --frame-line: #B2A68E;      /* Outer broken-line frame */
+      --ornament: #9A8F79;        /* Corner sprigs & side snowflakes */
+      --text-primary: #363026;    /* Espresso-charcoal title, year, headers, dates */
+      --photo-outer: #C4B9A3;     /* Double-line photo frame outer border */
+      --photo-inner: #DED5C5;     /* Double-line photo frame inner border */
+      --table-border: #C4B9A3;    /* Calendar grid lines */
+      --header-bg: #FAF6F0;       /* Warm cream MON–SUN header tint */
+      --holiday-red: #B3261E;     /* Tasteful classic red for Sundays & custom dates */
+    }
 
- * {
- box-sizing: border-box;
- }
+    * {
+      box-sizing: border-box;
+    }
 
- body {
- margin: 0;
- padding: 0;
- background-color: var(--screen-bg);
- font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
- color: var(--text-primary);
- display: flex;
- flex-direction: column;
- align-items: center;
- min-height: 100vh;
- }
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--screen-bg);
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
 
- /* =========================================================================
- NON-PRINTING TOOLBAR (Automatically hidden on print / Save as PDF)
- ========================================================================= */
- .toolbar {
- width: 100%;
- max-width: 780px;
- margin: 18px auto 12px;
- padding: 12px 16px;
- background: #ffffff;
- border: 1px solid #dcd8cf;
- border-radius: 10px;
- display: flex;
- flex-wrap: wrap;
- align-items: center;
- justify-content: space-between;
- gap: 10px 14px;
- font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
- font-size: 13px;
- color: #363026;
- box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
- }
+    /* =========================================================================
+       NON-PRINTING TOOLBAR (Automatically hidden on print / Save as PDF)
+       ========================================================================= */
+    .toolbar {
+      width: 100%;
+      max-width: 780px;
+      margin: 18px auto 12px;
+      padding: 12px 16px;
+      background: #ffffff;
+      border: 1px solid #dcd8cf;
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      color: #363026;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
 
- .toolbar-row {
- width: 100%;
- display: flex;
- flex-wrap: wrap;
- align-items: center;
- justify-content: space-between;
- gap: 10px;
- }
+    .toolbar-row {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
 
- .toolbar-group {
- display: flex;
- align-items: center;
- gap: 10px;
- flex-wrap: wrap;
- }
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
- .toolbar label {
- display: inline-flex;
- align-items: center;
- gap: 6px;
- font-weight: 500;
- color: #4a4337;
- }
+    .toolbar label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+      color: #4a4337;
+    }
 
- .toolbar input[type="number"],
- .toolbar input[type="text"],
- .toolbar select {
- height: 30px;
- padding: 0 8px;
- border: 1px solid #c9c2b4;
- border-radius: 6px;
- font-size: 13px;
- color: #363026;
- background: #fff;
- font-family: inherit;
- }
+    .toolbar input[type="number"],
+    .toolbar input[type="text"],
+    .toolbar select {
+      height: 30px;
+      padding: 0 8px;
+      border: 1px solid #c9c2b4;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #363026;
+      background: #fff;
+      font-family: inherit;
+    }
 
- .toolbar input[type="number"] {
- width: 78px;
- }
+    .toolbar input[type="number"] {
+      width: 78px;
+    }
 
- .toolbar input[type="text"].red-dates-input {
- width: 210px;
- }
+    .toolbar input[type="text"].red-dates-input {
+      width: 210px;
+    }
 
- .toolbar input[type="number"] {
- width: 78px;
- }
+    .toolbar input[type="checkbox"],
+    .toolbar input[type="radio"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #6E6552;
+      cursor: pointer;
+    }
 
- .toolbar input[type="checkbox"] {
- width: 15px;
- height: 15px;
- accent-color: #6E6552;
- cursor: pointer;
- }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid #9A8F79;
+      background: #ffffff;
+      color: #363026;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
 
- .btn {
- display: inline-flex;
- align-items: center;
- gap: 6px;
- padding: 6px 12px;
- border-radius: 7px;
- border: 1px solid #9A8F79;
- background: #ffffff;
- color: #363026;
- font-size: 12.5px;
- font-weight: 600;
- cursor: pointer;
- transition: background 0.15s ease, color 0.15s ease;
- }
+    .btn:hover {
+      background: #FAF6F0;
+    }
 
- .btn:hover {
- background: #FAF6F0;
- }
+    .btn-primary {
+      background: #6E6552;
+      border-color: #6E6552;
+      color: #ffffff;
+    }
 
- .btn-primary {
- background: #6E6552;
- border-color: #6E6552;
- color: #ffffff;
- }
+    .btn-primary:hover {
+      background: #595141;
+      color: #ffffff;
+    }
 
- .btn-primary:hover {
- background: #595141;
- color: #ffffff;
- }
+    .file-input-hidden {
+      display: none;
+    }
 
- .file-input-hidden {
- display: none;
- }
+    /* Bulk Image Gallery strip inside the non-printing toolbar */
+    .bulk-gallery-wrap {
+      width: 100%;
+      border-top: 1px solid #ece7dc;
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
 
- /* Bulk Image Gallery strip inside the non-printing toolbar */
- .bulk-gallery-wrap {
- width: 100%;
- border-top: 1px solid #ece7dc;
- padding-top: 10px;
- display: flex;
- flex-direction: column;
- gap: 8px;
- }
+    .bulk-gallery-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #5c5344;
+    }
 
- .bulk-gallery-header {
- display: flex;
- align-items: center;
- justify-content: space-between;
- gap: 10px;
- flex-wrap: wrap;
- font-size: 12px;
- color: #5c5344;
- }
+    .bulk-gallery-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
 
- .bulk-gallery-grid {
- display: flex;
- flex-wrap: wrap;
- gap: 8px;
- }
+    .gallery-thumb {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      border-radius: 6px;
+      border: 2px solid #dcd6ca;
+      overflow: hidden;
+      cursor: pointer;
+      padding: 0;
+      background: #faf8f4;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
 
- .gallery-thumb {
- position: relative;
- width: 56px;
- height: 56px;
- border-radius: 6px;
- border: 2px solid #dcd6ca;
- overflow: hidden;
- cursor: pointer;
- padding: 0;
- background: #faf8f4;
- transition: transform 0.12s ease, border-color 0.12s ease;
- }
+    .gallery-thumb:hover {
+      transform: translateY(-1px);
+      border-color: #9A8F79;
+    }
 
- .gallery-thumb:hover {
- transform: translateY(-1px);
- border-color: #9A8F79;
- }
+    .gallery-thumb.is-active {
+      border-color: #363026;
+      box-shadow: 0 0 0 2px rgba(110, 101, 82, 0.25);
+    }
 
- .gallery-thumb.is-active {
- border-color: #363026;
- box-shadow: 0 0 0 2px rgba(110, 101, 82, 0.25);
- }
+    .gallery-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
 
- .gallery-thumb img {
- width: 100%;
- height: 100%;
- object-fit: cover;
- display: block;
- }
+    .gallery-thumb-badge {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(54, 48, 38, 0.78);
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 600;
+      line-height: 1.3;
+      text-align: center;
+      letter-spacing: 0.03em;
+    }
 
- .gallery-thumb-badge {
- position: absolute;
- bottom: 0;
- left: 0;
- right: 0;
- background: rgba(54, 48, 38, 0.78);
- color: #ffffff;
- font-size: 9.5px;
- font-weight: 600;
- line-height: 1.3;
- text-align: center;
- letter-spacing: 0.03em;
- }
+    /* =========================================================================
+       PRINTABLE CALENDAR PAGE (Fixed Portrait Proportion, Pure #FFFFFF)
+       Exact identical dimensions guarantee top-left & top-right table corners
+       overlap pixel-for-pixel across all 12 months.
+       ========================================================================= */
+    .pages-container {
+      width: 100%;
+      padding: 10px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
 
- /* =========================================================================
- PRINTABLE CALENDAR PAGE (Fixed Portrait Proportion, Pure #FFFFFF)
- Exact identical dimensions guarantee top-left & top-right table corners
- overlap pixel-for-pixel across all 12 months.
- ========================================================================= */
- .pages-container {
- width: 100%;
- padding: 10px 16px 40px;
- display: flex;
- flex-direction: column;
- align-items: center;
- gap: 28px;
- }
+    .calendar-page {
+      position: relative;
+      width: 720px;
+      height: 980px;
+      background-color: var(--page-bg);
+      padding: 46px 56px 52px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
 
- .calendar-page {
- position: relative;
- width: 720px;
- height: 980px;
- background-color: var(--page-bg);
- padding: 46px 56px 52px;
- box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
- overflow: hidden;
- flex-shrink: 0;
- }
+    /* =========================================================================
+       OUTER BROKEN-LINE FRAME (#B2A68E), CORNER SPRIGS & SNOWFLAKES (#9A8F79)
+       ========================================================================= */
+    .outer-frame-lines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
 
- /* =========================================================================
- OUTER BROKEN-LINE FRAME (#B2A68E), CORNER SPRIGS & SNOWFLAKES (#9A8F79)
- ========================================================================= */
- .outer-frame-lines {
- position: absolute;
- inset: 0;
- pointer-events: none;
- z-index: 1;
- }
+    .line-top,
+    .line-bottom {
+      position: absolute;
+      left: 112px;
+      right: 112px;
+      height: 1px;
+      background-color: var(--frame-line);
+    }
 
- .line-top,
- .line-bottom {
- position: absolute;
- left: 112px;
- right: 112px;
- height: 1px;
- background-color: var(--frame-line);
- }
+    .line-top { top: 28px; }
+    .line-bottom { bottom: 28px; }
 
- .line-top { top: 28px; }
- .line-bottom { bottom: 28px; }
+    .line-left-top,
+    .line-left-bottom,
+    .line-right-top,
+    .line-right-bottom {
+      position: absolute;
+      width: 1px;
+      background-color: var(--frame-line);
+    }
 
- .line-left-top,
- .line-left-bottom,
- .line-right-top,
- .line-right-bottom {
- position: absolute;
- width: 1px;
- background-color: var(--frame-line);
- }
+    .line-left-top { left: 28px; top: 108px; height: 342px; }
+    .line-left-bottom { left: 28px; bottom: 108px; height: 342px; }
+    .line-right-top { right: 28px; top: 108px; height: 342px; }
+    .line-right-bottom { right: 28px; bottom: 108px; height: 342px; }
 
- .line-left-top { left: 28px; top: 108px; height: 342px; }
- .line-left-bottom { left: 28px; bottom: 108px; height: 342px; }
- .line-right-top { right: 28px; top: 108px; height: 342px; }
- .line-right-bottom { right: 28px; bottom: 108px; height: 342px; }
+    .corner-ornament {
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      color: var(--ornament);
+      pointer-events: none;
+      z-index: 2;
+    }
 
- .corner-ornament {
- position: absolute;
- width: 90px;
- height: 90px;
- color: var(--ornament);
- pointer-events: none;
- z-index: 2;
- }
+    .corner-tl { top: 14px; left: 14px; }
+    .corner-tr { top: 14px; right: 14px; transform: scaleX(-1); }
+    .corner-bl { bottom: 14px; left: 14px; transform: scaleY(-1); }
+    .corner-br { bottom: 14px; right: 14px; transform: scale(-1, -1); }
 
- .corner-tl { top: 14px; left: 14px; }
- .corner-tr { top: 14px; right: 14px; transform: scaleX(-1); }
- .corner-bl { bottom: 14px; left: 14px; transform: scaleY(-1); }
- .corner-br { bottom: 14px; right: 14px; transform: scale(-1, -1); }
+    .side-snowflake {
+      position: absolute;
+      top: 50%;
+      width: 34px;
+      height: 34px;
+      color: var(--ornament);
+      transform: translateY(-50%);
+      pointer-events: none;
+      z-index: 2;
+    }
 
- .side-snowflake {
- position: absolute;
- top: 50%;
- width: 34px;
- height: 34px;
- color: var(--ornament);
- transform: translateY(-50%);
- pointer-events: none;
- z-index: 2;
- }
+    .snowflake-left { left: 11.5px; }
+    .snowflake-right { right: 11.5px; }
 
- .snowflake-left { left: 11.5px; }
- .snowflake-right { right: 11.5px; }
+    /* =========================================================================
+       INNER CONTENT LAYOUT (Strictly locked coordinates for table alignment)
+       ========================================================================= */
+    .content-layer {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
 
- /* =========================================================================
- INNER CONTENT LAYOUT (Strictly locked coordinates for table alignment)
- ========================================================================= */
- .content-layer {
- position: relative;
- z-index: 3;
- width: 100%;
- height: 100%;
- display: flex;
- flex-direction: column;
- }
+    .calendar-header {
+      text-align: center;
+      height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
 
- .calendar-header {
- text-align: center;
- height: 92px;
- display: flex;
- flex-direction: column;
- justify-content: center;
- align-items: center;
- margin-bottom: 12px;
- flex-shrink: 0;
- }
+    .month-title {
+      font-family: "Cinzel", Georgia, "Times New Roman", serif;
+      font-size: 42px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      line-height: 1;
+      margin: 0;
+      color: var(--text-primary);
+      text-transform: uppercase;
+    }
 
- .month-title {
- font-family: "Cinzel", Georgia, "Times New Roman", serif;
- font-size: 42px;
- font-weight: 500;
- letter-spacing: 0.14em;
- line-height: 1;
- margin: 0;
- color: var(--text-primary);
- text-transform: uppercase;
- }
+    .year-subtitle {
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      margin-top: 6px;
+      color: var(--text-primary);
+    }
 
- .year-subtitle {
- font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
- font-size: 26px;
- font-weight: 600;
- letter-spacing: 0.08em;
- line-height: 1;
- margin-top: 6px;
- color: var(--text-primary);
- }
+    /* Double-line photo frame (#C4B9A3 outer / #DED5C5 inner) */
+    .photo-frame-outer {
+      width: 100%;
+      height: 416px;
+      border: 1px solid var(--photo-outer);
+      padding: 4px;
+      background: var(--page-bg);
+      margin-bottom: 16px;
+      flex-shrink: 0;
+    }
 
- /* Double-line photo frame (#C4B9A3 outer / #DED5C5 inner) */
- .photo-frame-outer {
- width: 100%;
- height: 416px;
- border: 1px solid var(--photo-outer);
- padding: 4px;
- background: var(--page-bg);
- margin-bottom: 16px;
- flex-shrink: 0;
- }
+    .photo-frame-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border: 1px solid var(--photo-inner);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background-color: var(--page-bg);
+      cursor: pointer;
+    }
 
- .photo-frame-inner {
- position: relative;
- width: 100%;
- height: 100%;
- border: 1px solid var(--photo-inner);
- display: flex;
- align-items: center;
- justify-content: center;
- overflow: hidden;
- background-color: var(--page-bg);
- cursor: pointer;
- }
+    .photo-frame-inner.drag-over {
+      outline: 2px dashed var(--ornament);
+      outline-offset: -8px;
+      background-color: var(--header-bg);
+    }
 
- .photo-frame-inner.drag-over {
- outline: 2px dashed var(--ornament);
- outline-offset: -8px;
- background-color: var(--header-bg);
- }
+    .photo-frame-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
 
- .photo-frame-inner img {
- width: 100%;
- height: 100%;
- object-fit: cover;
- display: block;
- }
+    .photo-placeholder {
+      text-align: center;
+      padding: 24px;
+      color: var(--ornament);
+      font-size: 19px;
+      line-height: 1.5;
+      user-select: none;
+    }
 
- .photo-placeholder {
- text-align: center;
- padding: 24px;
- color: var(--ornament);
- font-size: 19px;
- line-height: 1.5;
- user-select: none;
- }
+    .photo-placeholder span {
+      display: block;
+      font-size: 12.5px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      opacity: 0.85;
+      margin-top: 6px;
+    }
 
- .photo-placeholder span {
- display: block;
- font-size: 12.5px;
- font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
- opacity: 0.85;
- margin-top: 6px;
- }
+    /* =========================================================================
+       CALENDAR TABLE (Monday-start, fixed position & row heights)
+       Always uses 6 uniform rows height-budget or consistent row heights so
+       top-left & top-right corners overlap identically across all 12 months.
+       ========================================================================= */
+    .calendar-table-wrap {
+      width: 100%;
+      flex-shrink: 0;
+    }
 
- /* =========================================================================
- CALENDAR TABLE (Monday-start, fixed position & row heights)
- Always uses 6 uniform rows height-budget or consistent row heights so
- top-left & top-right corners overlap identically across all 12 months.
- ========================================================================= */
- .calendar-table-wrap {
- width: 100%;
- flex-shrink: 0;
- }
+    table.calendar-grid {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      border: 1px solid var(--table-border);
+      color: var(--text-primary);
+      background-color: var(--page-bg);
+    }
 
- table.calendar-grid {
- width: 100%;
- table-layout: fixed;
- border-collapse: collapse;
- border: 1px solid var(--table-border);
- color: var(--text-primary);
- background-color: var(--page-bg);
- }
+    table.calendar-grid th,
+    table.calendar-grid td {
+      border: 1px solid var(--table-border);
+      text-align: center;
+      vertical-align: middle;
+      padding: 0;
+    }
 
- table.calendar-grid th,
- table.calendar-grid td {
- border: 1px solid var(--table-border);
- text-align: center;
- vertical-align: middle;
- padding: 0;
- }
+    table.calendar-grid thead th {
+      height: 36px;
+      background-color: var(--header-bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
 
- table.calendar-grid thead th {
- height: 36px;
- background-color: var(--header-bg);
- font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
- font-size: 12px;
- font-weight: 600;
- letter-spacing: 0.1em;
- text-transform: uppercase;
- color: var(--text-primary);
- }
+    table.calendar-grid tbody td {
+      height: 46px;
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      font-size: 27px;
+      font-weight: 500;
+      font-style: italic;
+      color: var(--text-primary);
+    }
 
- table.calendar-grid tbody td {
- height: 46px;
- font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
- font-size: 27px;
- font-weight: 500;
- font-style: italic;
- color: var(--text-primary);
- }
+    /* Sunday column (7th column) and custom red holiday/event dates */
+    table.calendar-grid thead th:nth-child(7),
+    table.calendar-grid tbody td:nth-child(7),
+    table.calendar-grid tbody td.red-date {
+      color: var(--holiday-red);
+    }
 
- /* Sunday column (7th column) and custom red holiday/event dates */
- table.calendar-grid thead th:nth-child(7),
- table.calendar-grid tbody td:nth-child(7),
- table.calendar-grid tbody td.red-date {
- color: var(--holiday-red);
- }
+    /* Print container for all 12 months (hidden on screen unless printing all) */
+    #printAllContainer {
+      display: none;
+    }
 
- /* Print container for all 12 months (hidden on screen unless printing all) */
- #printAllContainer {
- display: none;
- }
+    /* =========================================================================
+       PRINT STYLES — Pure white A4/Letter portrait, crisp vector borders
+       ========================================================================= */
+    @page {
+      size: portrait;
+      margin: 0;
+    }
 
- /* =========================================================================
- PRINT STYLES — Pure white A4/Letter portrait, crisp vector borders
- ========================================================================= */
- @page {
- size: portrait;
- margin: 0;
- }
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        margin: 0;
+        padding: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
 
- @media print {
- body {
- background: #FFFFFF !important;
- margin: 0;
- padding: 0;
- -webkit-print-color-adjust: exact;
- print-color-adjust: exact;
- }
+      .toolbar {
+        display: none !important;
+      }
 
- .toolbar {
- display: none !important;
- }
+      .pages-container {
+        padding: 0 !important;
+        margin: 0 !important;
+        gap: 0 !important;
+      }
 
- .pages-container {
- padding: 0 !important;
- margin: 0 !important;
- gap: 0 !important;
- }
+      .calendar-page {
+        box-shadow: none !important;
+        margin: 0 auto !important;
+        page-break-after: always;
+        break-after: page;
+      }
 
- .calendar-page {
- box-shadow: none !important;
- margin: 0 auto !important;
- page-break-after: always;
- break-after: page;
- }
+      .calendar-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
 
- .calendar-page:last-child {
- page-break-after: auto;
- break-after: auto;
- }
+      /* Toggle single-month vs all-12-months print mode */
+      body.print-all-mode #singlePageContainer {
+        display: none !important;
+      }
 
- /* Toggle single-month vs all-12-months print mode */
- body.print-all-mode #singlePageContainer {
- display: none !important;
- }
-
- body.print-all-mode #printAllContainer {
- display: flex !important;
- }
- }
- </style>
+      body.print-all-mode #printAllContainer {
+        display: flex !important;
+      }
+    }
+  </style>
 </head>
 <body>
 
- <!-- Non-printing dynamic year & month toolbar -->
- <div class="toolbar" role="region" aria-label="Calendar controls">
- <div class="toolbar-row">
- <div class="toolbar-group language-picker" role="radiogroup" aria-label="Language">
- <label><input type="radio" name="language" value="en" checked /> 🇬🇧 English</label>
- <label><input type="radio" name="language" value="it" /> 🇮🇹 Italiano</label>
- </div>
- <div class="toolbar-group">
- <label for="yearInput">
- Year:
- <input type="number" id="yearInput" value="2027" min="1900" max="2199" step="1" />
- </label>
-
- <label for="jan1WeekdaySelect">
- Jan 1 Weekday:
- <select id="jan1WeekdaySelect" title="Auto-calculated from year; override manually if desired">
- <option value="0">Monday</option>
- <option value="1">Tuesday</option>
- <option value="2">Wednesday</option>
- <option value="3">Thursday</option>
- <option value="4">Friday</option>
- <option value="5">Saturday</option>
- <option value="6">Sunday</option>
- </select>
- </label>
-
- <label for="leapYearCheckbox" title="Auto-detected from year; toggle manually to add/remove Feb 29">
- <input type="checkbox" id="leapYearCheckbox" />
- Leap Year (Feb 29)
- </label>
- </div>
- </div>
-
- <div class="toolbar-row">
- <div class="toolbar-group">
- <button type="button" class="btn" id="prevMonthBtn" title="Previous month" aria-label="Previous month">&larr; Prev</button>
-
- <label for="monthSelect">
- Month:
- <select id="monthSelect">
- <option value="0">January</option>
- <option value="1">February</option>
- <option value="2">March</option>
- <option value="3">April</option>
- <option value="4">May</option>
- <option value="5">June</option>
- <option value="6">July</option>
- <option value="7">August</option>
- <option value="8">September</option>
- <option value="9">October</option>
- <option value="10">November</option>
- <option value="11">December</option>
- </select>
- </label>
-
- <button type="button" class="btn" id="nextMonthBtn" title="Next month" aria-label="Next month">Next &rarr;</button>
-
- <input type="file" id="ImageInput" accept="image/*" class="file-input-hidden" />
- <button type="button" class="btn" id="uploadImageBtn">Select Image</button>
- <button type="button" class="btn" id="clearImageBtn" style="display: none;">Remove Image</button>
- <input type="file" id="bulkImageInput" accept="image/*" multiple class="file-input-hidden" />
- <button type="button" class="btn" id="bulkUploadBtn" title="Select up to 12+ images at once">Load Multiple (12+)</button>
- </div>
-
- <div class="toolbar-group">
- <button type="button" class="btn" id="printCurrentBtn">Print Current Month</button>
- <button type="button" class="btn btn-primary" id="printAllBtn">Print All 12 Months</button>
- </div>
- </div>
-
- <div class="toolbar-row">
- <div class="toolbar-group">
- <label for="redDatesInput">
- Red dates (dd/mm):
- <input
- type="text"
- id="redDatesInput"
- class="red-dates-input"
- placeholder="e.g. 25/12, 01/01 14/02"
- title="Enter dates in dd/mm format separated by commas or spaces"
- />
- </label>
- </div>
- </div>
-
- <!-- Bulk uploaded thumbnails (click any thumbnail to assign to the current month) -->
- <div class="bulk-gallery-wrap" id="bulkGalleryWrap" style="display: none;">
- <div class="bulk-gallery-header">
- <span id="bulkGalleryStatus">Click any image below to assign it to the current month.</span>
- <div class="toolbar-group">
- <button type="button" class="btn" id="autoAssignBtn" title="Assign gallery images in order from January to December">Auto-Assign Jan–Dec</button>
- <button type="button" class="btn" id="clearGalleryBtn">Clear Gallery</button>
- </div>
- </div>
- <div class="bulk-gallery-grid" id="bulkGalleryGrid"></div>
- </div>
- </div>
-
- <!-- Single Month Preview Container -->
- <div class="pages-container" id="singlePageContainer"></div>
-
- <!-- Off-screen container populated when printing all 12 months -->
- <div class="pages-container" id="printAllContainer"></div>
-
- <script>
- (function () {
- const TRANSLATIONS = {
- en: {
- months: ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"],
- monthOptions: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
- days: ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
- weekdays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
- year: "Year:", jan1: "January 1st:", leap: "Leap Year", prev: "Prev", next: "Next",
- month: "Month:", selectImage: "Select Image", removeImage: "Remove Image", loadMultiple: "Load Multiple (12+)",
- printCurrent: "Print Current Month", printAll: "Print All 12 Months", redDates: "Red dates (dd/mm):",
- redPlaceholder: "e.g. 25/12, 01/01 14/02", redTitle: "Enter dates in dd/mm format separated by commas or spaces",
- galleryHint: "Click any image below to assign it to the current month.", autoAssign: "Auto-Assign Jan–Dec", clearGallery: "Clear Gallery",
- previousTitle: "Previous month", nextTitle: "Next month", loadTitle: "Select up to 12+ images at once",
- photoTitle: "Click or drag & drop your image", photoEmpty: "Drop or select",
- Illustration: "image here", browse: "Click to browse — image stays completely unmodified",
- photoClick: "Click or drag & drop your image", assigned: "photo(s) loaded — click one to assign to",
- clickAssign: "Click any image below to assign it to the current month."
- },
- it: {
- months: ["GENNAIO", "FEBBRAIO", "MARZO", "APRILE", "MAGGIO", "GIUGNO", "LUGLIO", "AGOSTO", "SETTEMBRE", "OTTOBRE", "NOVEMBRE", "DICEMBRE"],
- monthOptions: ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"],
- days: ["LU", "MA", "ME", "GI", "VE", "SA", "DO"],
- weekdays: ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"],
- year: "Anno:", jan1: "1º Gennaio:", leap: "Anno bisestile", prev: "Prec.", next: "Succ.",
- month: "Mese:", selectImage: "Scegli immagine", removeImage: "Rimuovi immagine", loadMultiple: "Carica più immagini (12+)",
- printCurrent: "Stampa mese corrente", printAll: "Stampa tutti i 12 mesi", redDates: "Date in rosso (gg/mm):",
- redPlaceholder: "es. 25/12, 01/01 14/02", redTitle: "Inserisci le date nel formato gg/mm, separate da virgole o spazi",
- galleryHint: "Fai clic su un'immagine qui sotto per assegnarla al mese corrente.", autoAssign: "Assegna gen–dic", clearGallery: "Svuota galleria",
- previousTitle: "Mese precedente", nextTitle: "Mese successivo", loadTitle: "Seleziona fino a 12 o più immagini",
- photoTitle: "Fai clic o trascina qui l'illustrazione del gatto senza modificarla", photoEmpty: "Trascina o seleziona",
- Illustration: "l'illustrazione del gatto qui", browse: "Fai clic per scegliere — l'immagine resterà invariata",
- photoClick: "Fai clic o trascina qui l'illustrazione del gatto senza modificarla", assigned: "foto carie — fai clic su una per assegnarla a",
- clickAssign: "Fai clic su un'immagine qui sotto per assegnarla al mese corrente."
- }
- };
- let language = "en";
- const t = () => TRANSLATIONS[language];
- let MONTHS = t().months;
- let WEEKDAYS_MON_FIRST = t().days;
-
- const BASE_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-
-
- // Store uploaded images in memory per month index (0–11)
- const monthImages = {};
- // Store bulk-uploaded image pool: Array<{ name: string, src: string }>
- let uploadedGallery = [];
-
- // Appliion state
- const state = {
- year: 2027,
- jan1Weekday: 4, // 0 = Mon ... 4 = Fri (Jan 1, 2027 is Friday)
- isLeapYear: false,
- currentMonth: 0,
- customRedDates: new Set() // Stores normalized "day/month" strings like "25/12"
- };
-
- // DOM elements
- const yearInput = document.getElementById("yearInput");
- const jan1WeekdaySelect = document.getElementById("jan1WeekdaySelect");
- const leapYearCheckbox = document.getElementById("leapYearCheckbox");
- const redDatesInput = document.getElementById("redDatesInput");
- const prevMonthBtn = document.getElementById("prevMonthBtn");
- const nextMonthBtn = document.getElementById("nextMonthBtn");
- const monthSelect = document.getElementById("monthSelect");
- const ImageInput = document.getElementById("ImageInput");
- const uploadImageBtn = document.getElementById("uploadImageBtn");
- const clearImageBtn = document.getElementById("clearImageBtn");
- const bulkImageInput = document.getElementById("bulkImageInput");
- const bulkUploadBtn = document.getElementById("bulkUploadBtn");
- const bulkGalleryWrap = document.getElementById("bulkGalleryWrap");
- const bulkGalleryStatus = document.getElementById("bulkGalleryStatus");
- const bulkGalleryGrid = document.getElementById("bulkGalleryGrid");
- const autoAssignBtn = document.getElementById("autoAssignBtn");
- const clearGalleryBtn = document.getElementById("clearGalleryBtn");
- const printCurrentBtn = document.getElementById("printCurrentBtn");
- const printAllBtn = document.getElementById("printAllBtn");
- const singlePageContainer = document.getElementById("singlePageContainer");
- const printAllContainer = document.getElementById("printAllContainer");
-
- /**
- * Standard Gregorian leap year calculation.
- */
- function calculateLeapYear(year) {
- return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
- }
-
- /**
- * Returns the Monday-first weekday index (0 = Mon ... 6 = Sun) for Jan 1 of a year.
- */
- function calculateJan1Weekday(year) {
- const jsDay = new Date(year, 0, 1).getDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
- return (jsDay + 6) % 7;
- }
-
- /**
- * Returns the number of days in a given month (0–11) respecting the leap year flag.
- */
- function getDaysInMonth(monthIndex, isLeap) {
- if (monthIndex === 1) return isLeap ? 29 : 28;
- return BASE_DAYS[monthIndex];
- }
-
- /**
- * Computes the Monday-first starting weekday (0–6) for any month based on
- * state.jan1Weekday and state.isLeapYear so manual overrides cascade across all 12 months.
- */
- function getMonthStartWeekday(monthIndex) {
- let offset = state.jan1Weekday;
- for (let m = 0; m < monthIndex; m++) {
- offset = (offset + getDaysInMonth(m, state.isLeapYear)) % 7;
- }
- return offset;
- }
-
- /**
- * Builds the reusable inline SVG corner sprig.
- */
- function createCornerSvg(positionClass) {
- return `
- <svg class="corner-ornament ${positionClass}" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
- <path d="M16 16 L84 16" />
- <path d="M16 16 L16 84" />
- <path d="M16 16 L46 46" />
- <circle cx="48" cy="48" r="1.6" fill="currentColor" stroke="none" />
- <circle cx="38" cy="24" r="1.4" fill="currentColor" stroke="none" />
- <circle cx="24" cy="38" r="1.4" fill="currentColor" stroke="none" />
- <path d="M26 16 C30 9, 38 7, 42 10 C38 14, 31 15, 26 16 Z" />
- <path d="M40 16 C44 9, 52 7, 56 10 C52 14, 45 15, 40 16 Z" />
- <path d="M54 16 C58 9, 66 7, 70 10 C66 14, 59 15, 54 16 Z" />
- <path d="M32 16 C36 22, 43 24, 47 21 C43 17, 37 16, 32 16 Z" />
- <path d="M46 16 C50 22, 57 24, 61 21 C57 17, 51 16, 46 16 Z" />
- <path d="M16 26 C9 30, 7 38, 10 42 C14 38, 15 31, 16 26 Z" />
- <path d="M16 40 C9 44, 7 52, 10 56 C14 52, 15 45, 16 40 Z" />
- <path d="M16 54 C9 58, 7 66, 10 70 C14 66, 15 59, 16 54 Z" />
- <path d="M16 32 C22 36, 24 43, 21 47 C17 43, 16 37, 16 32 Z" />
- <path d="M16 46 C22 50, 24 57, 21 61 C17 57, 16 51, 16 46 Z" />
- <path d="M29 29 C30 22, 34 19, 37 20 C36 24, 33 27, 29 29 Z" />
- <path d="M29 29 C22 30, 19 34, 20 37 C24 36, 27 33, 29 29 Z" />
- </svg>
- `;
- }
-
- /**
- * Builds the delie side snowflake SVG.
- */
- function createSnowflakeSvg(positionClass) {
- return `
- <svg class="side-snowflake ${positionClass}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true">
- <line x1="24" y1="4" x2="24" y2="44" />
- <line x1="4" y1="24" x2="44" y2="24" />
- <line x1="9.8" y1="9.8" x2="38.2" y2="38.2" />
- <line x1="38.2" y1="9.8" x2="9.8" y2="38.2" />
- <polyline points="20,9 24,13 28,9" />
- <polyline points="20,39 24,35 28,39" />
- <polyline points="9,20 13,24 9,28" />
- <polyline points="39,20 35,24 39,28" />
- <polyline points="12.5,16.5 15.5,15.5 16.5,12.5" />
- <polyline points="35.5,31.5 32.5,32.5 31.5,35.5" />
- <polyline points="31.5,12.5 32.5,15.5 35.5,16.5" />
- <polyline points="16.5,35.5 15.5,32.5 12.5,31.5" />
- </svg>
- `;
- }
-
- /**
- * Parses a comma- or space-separated list of dd/mm dates (e.g. "25/12, 1/1 14/02")
- * into a Set of normalized "day/month" keys.
- */
- function parseRedDates(rawText) {
- const result = new Set();
- if (!rawText) return result;
- const tokens = rawText.split(/[\s,;]+/).filter(Boolean);
- for (const token of tokens) {
- const match = token.match(/^(\d{1,2})\/(\d{1,2})$/);
- if (match) {
- const day = parseInt(match[1], 10);
- const month = parseInt(match[2], 10);
- if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
- result.add(`${day}/${month}`);
- }
- }
- }
- return result;
- }
-
- /**
- * Generates the HTML rows for a month's Monday-start calendar table.
- */
- function buildCalendarRows(monthIndex) {
- const startDay = getMonthStartWeekday(monthIndex); // 0 = Mon ... 6 = Sun
- const totalDays = getDaysInMonth(monthIndex, state.isLeapYear);
- const totalCells = Math.ceil((startDay + totalDays) / 7) * 7;
- const monthNumber = monthIndex + 1;
-
- let rowsHtml = "";
- for (let i = 0; i < totalCells; i++) {
- if (i % 7 === 0) rowsHtml += "<tr>";
- const dayNum = i - startDay + 1;
- if (dayNum >= 1 && dayNum <= totalDays) {
- const isCustomRed = state.customRedDates.has(`${dayNum}/${monthNumber}`);
- const redClass = isCustomRed ? ' class="red-date"' : "";
- rowsHtml += `<td${redClass}>${dayNum}</td>`;
- } else {
- rowsHtml += "<td></td>";
- }
- if (i % 7 === 6) rowsHtml += "</tr>";
- }
- return rowsHtml;
- }
-
- /**
- * Builds a complete, standalone printable calendar page element for a month.
- */
- function buildPageElement(monthIndex, interactive) {
- const monthName = MONTHS[monthIndex];
- const imgSrc = monthImages[monthIndex] || "";
- const hasImg = Boolean(imgSrc);
-
- const page = document.createElement("main");
- page.className = "calendar-page";
- page.innerHTML = `
- <div class="outer-frame-lines" aria-hidden="true">
- <div class="line-top"></div>
- <div class="line-bottom"></div>
- <div class="line-left-top"></div>
- <div class="line-left-bottom"></div>
- <div class="line-right-top"></div>
- <div class="line-right-bottom"></div>
- </div>
-
- ${createCornerSvg("corner-tl")}
- ${createCornerSvg("corner-tr")}
- ${createCornerSvg("corner-bl")}
- ${createCornerSvg("corner-br")}
- ${createSnowflakeSvg("snowflake-left")}
- ${createSnowflakeSvg("snowflake-right")}
-
- <div class="content-layer">
- <header class="calendar-header">
- <h1 class="month-title">${monthName}</h1>
- <div class="year-subtitle">${state.year}</div>
- </header>
-
- <div class="photo-frame-outer">
- <div class="photo-frame-inner" ${interactive ? 'id="activeDropZone" title="${t().photoTitle}"' : ""}>
- ${hasImg
- ? `<img src="${imgSrc}" alt="${monthName} ${state.year} image" />`
- : `<div class="photo-placeholder">
- ${t().photoEmpty} ${t().monthOptions[monthIndex]}: ${t().Illustration}
- <span>${t().browse}</span>
- </div>`
- }
- </div>
- </div>
-
- <div class="calendar-table-wrap">
- <table class="calendar-grid" aria-label="${monthName} ${state.year} calendar">
- <thead>
- <tr>
- ${WEEKDAYS_MON_FIRST.map(d => `<th>${d}</th>`).join("")}
- </tr>
- </thead>
- <tbody>
- ${buildCalendarRows(monthIndex)}
- </tbody>
- </table>
- </div>
- </div>
- `;
-
- if (interactive) {
- const dropZone = page.querySelector("#activeDropZone");
- dropZone.addEventListener("click", () => ImageInput.click());
-
- ["dragenter", "dragover"].forEach((ev) => {
- dropZone.addEventListener(ev, (e) => {
- e.preventDefault();
- e.stopPropagation();
- dropZone.classList.add("drag-over");
- });
- });
-
- ["dragleave", "drop"].forEach((ev) => {
- dropZone.addEventListener(ev, (e) => {
- e.preventDefault();
- e.stopPropagation();
- dropZone.classList.remove("drag-over");
- });
- });
-
- dropZone.addEventListener("drop", (e) => {
- if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
- loadFile(e.dataTransfer.files[0]);
- }
- });
- }
-
- return page;
- }
-
- /**
- * Renders the currently selected month in the live preview.
- */
- function renderSingleMonth() {
- singlePageContainer.innerHTML = "";
- singlePageContainer.appendChild(buildPageElement(state.currentMonth, true));
- clearImageBtn.style.display = monthImages[state.currentMonth] ? "inline-flex" : "none";
- renderGallery();
- }
-
- /**
- * Renders the bulk-uploaded thumbnail strip with month badges.
- */
- function renderGallery() {
- if (uploadedGallery.length === 0) {
- bulkGalleryWrap.style.display = "none";
- bulkGalleryGrid.innerHTML = "";
- return;
- }
-
- bulkGalleryWrap.style.display = "flex";
- const monthShort = MONTHS[state.currentMonth].slice(0, 3);
- bulkGalleryStatus.textContent = `${uploadedGallery.length} ${t().assigned} ${monthShort}:`;
-
- bulkGalleryGrid.innerHTML = "";
- uploadedGallery.forEach((item, index) => {
- const btn = document.createElement("button");
- btn.type = "button";
- btn.className = "gallery-thumb";
- btn.title = `${item.name} — click to assign to ${MONTHS[state.currentMonth]}`;
-
- if (monthImages[state.currentMonth] === item.src) {
- btn.classList.add("is-active");
- }
-
- // Show which month(s) currently use this image
- const assignedMonths = [];
- for (let m = 0; m < 12; m++) {
- if (monthImages[m] === item.src) assignedMonths.push(MONTHS[m].slice(0, 3));
- }
-
- btn.innerHTML = `
- <img src="${item.src}" alt="${item.name}" />
- ${assignedMonths.length ? `<span class="gallery-thumb-badge">${assignedMonths.join("/")}</span>` : ""}
- `;
-
- btn.addEventListener("click", () => {
- monthImages[state.currentMonth] = item.src;
- renderSingleMonth();
- });
-
- bulkGalleryGrid.appendChild(btn);
- });
- }
-
- /**
- * Reads multiple dropped/selected image files into the gallery pool.
- */
- function loadBulkFiles(fileList) {
- const files = Array.from(fileList || []).filter((f) => f.type && f.type.startsWith("image/"));
- if (files.length === 0) return;
-
- // Sort naturally by filename (e.g., 1.png, 2.png ... 12.png)
- files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
-
- let loadedCount = 0;
- const newItems = new Array(files.length);
-
- files.forEach((file, idx) => {
- const reader = new FileReader();
- reader.onload = function (event) {
- newItems[idx] = { name: file.name, src: event.target.result };
- loadedCount++;
- if (loadedCount === files.length) {
- uploadedGallery = uploadedGallery.con(newItems);
- // Automatically fill empty months in order if no images are assigned yet
- if (Object.keys(monthImages).length === 0) {
- uploadedGallery.slice(0, 12).forEach((item, mIdx) => {
- monthImages[mIdx] = item.src;
- });
- }
- renderSingleMonth();
- }
- };
- reader.readAsDataURL(file);
- });
- }
-
- /**
- * Stores an unmodified image file for the active month and re-renders.
- */
- function loadFile(file) {
- if (!file || !file.type.startsWith("image/")) return;
- const reader = new FileReader();
- reader.onload = function (event) {
- monthImages[state.currentMonth] = event.target.result;
- renderSingleMonth();
- };
- reader.readAsDataURL(file);
- }
-
- /**
- * Applies a new year, auto-calculating Jan 1 weekday and leap year status.
- */
- function syncToYear(newYear) {
- const parsed = parseInt(newYear, 10);
- if (Number.isNaN(parsed) || parsed < 1900 || parsed > 2199) return;
- state.year = parsed;
- state.isLeapYear = calculateLeapYear(parsed);
- state.jan1Weekday = calculateJan1Weekday(parsed);
-
- jan1WeekdaySelect.value = String(state.jan1Weekday);
- leapYearCheckbox.checked = state.isLeapYear;
- renderSingleMonth();
- }
-
- // Toolbar event listeners
- yearInput.addEventListener("change", (e) => syncToYear(e.target.value));
- yearInput.addEventListener("input", (e) => {
- if (e.target.value.length === 4) {
- syncToYear(e.target.value);
- }
- });
-
- // Manual override: Jan 1 weekday
- jan1WeekdaySelect.addEventListener("change", (e) => {
- state.jan1Weekday = parseInt(e.target.value, 10);
- renderSingleMonth();
- });
-
- // Manual override: Leap year (Feb 29)
- leapYearCheckbox.addEventListener("change", (e) => {
- state.isLeapYear = e.target.checked;
- renderSingleMonth();
- });
-
- // Custom red dates input (dd/mm separated by comma or space)
- redDatesInput.addEventListener("input", (e) => {
- state.customRedDates = parseRedDates(e.target.value);
- renderSingleMonth();
- });
-
- // Month switcher
- monthSelect.addEventListener("change", (e) => {
- state.currentMonth = parseInt(e.target.value, 10);
- renderSingleMonth();
- });
-
- // Previous / Next month buttons (wrap cleanly from Jan to Dec and Dec to Jan)
- prevMonthBtn.addEventListener("click", () => {
- state.currentMonth = (state.currentMonth + 11) % 12;
- monthSelect.value = String(state.currentMonth);
- renderSingleMonth();
- });
-
- nextMonthBtn.addEventListener("click", () => {
- state.currentMonth = (state.currentMonth + 1) % 12;
- monthSelect.value = String(state.currentMonth);
- renderSingleMonth();
- });
-
- // Image upload & removal
- uploadImageBtn.addEventListener("click", () => ImageInput.click());
- ImageInput.addEventListener("change", (e) => {
- if (e.target.files && e.target.files[0]) {
- loadFile(e.target.files[0]);
- ImageInput.value = "";
- }
- });
-
- clearImageBtn.addEventListener("click", () => {
- delete monthImages[state.currentMonth];
- renderSingleMonth();
- });
-
- // Bulk image upload & gallery actions
- bulkUploadBtn.addEventListener("click", () => bulkImageInput.click());
- bulkImageInput.addEventListener("change", (e) => {
- if (e.target.files && e.target.files.length > 0) {
- loadBulkFiles(e.target.files);
- bulkImageInput.value = "";
- }
- });
-
- autoAssignBtn.addEventListener("click", () => {
- uploadedGallery.slice(0, 12).forEach((item, mIdx) => {
- monthImages[mIdx] = item.src;
- });
- renderSingleMonth();
- });
-
- clearGalleryBtn.addEventListener("click", () => {
- uploadedGallery = [];
- renderGallery();
- });
-
- // Print current month only
- printCurrentBtn.addEventListener("click", () => {
- document.body.classList.remove("print-all-mode");
- window.print();
- });
-
- // Print all 12 months with identical alignment & page breaks
- printAllBtn.addEventListener("click", () => {
- printAllContainer.innerHTML = "";
- for (let m = 0; m < 12; m++) {
- printAllContainer.appendChild(buildPageElement(m, false));
- }
- document.body.classList.add("print-all-mode");
- window.print();
- });
-
- window.addEventListener("afterprint", () => {
- document.body.classList.remove("print-all-mode");
- });
-
- function applyLanguage(nextLanguage) {
- language = nextLanguage === "it" ? "it" : "en";
- const tr = t();
- MONTHS = tr.months;
- WEEKDAYS_MON_FIRST = tr.days;
-
- const setLabelText = (selector, value) => {
- const label = document.querySelector(selector);
- if (!label) return;
- const textNode = Array.from(label.childNodes).find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
- if (textNode) textNode.textContent = "\n " + value + " ";
- };
- setLabelText('label[for="yearInput"]', tr.year);
- setLabelText('label[for="jan1WeekdaySelect"]', tr.jan1);
- setLabelText('label[for="monthSelect"]', tr.month);
- setLabelText('label[for="redDatesInput"]', tr.redDates);
- document.querySelectorAll("#jan1WeekdaySelect option").forEach((o, i) => o.textContent = tr.weekdays[i]);
- document.querySelectorAll("#monthSelect option").forEach((o, i) => o.textContent = tr.monthOptions[i]);
- const leapLabel = document.querySelector('label[for="leapYearCheckbox"]');
- const leapText = Array.from(leapLabel.childNodes).find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
- if (leapText) leapText.textContent = " " + tr.leap;
- prevMonthBtn.textContent = tr.prev;
- prevMonthBtn.title = tr.previousTitle;
- nextMonthBtn.textContent = tr.next;
- nextMonthBtn.title = tr.nextTitle;
- uploadImageBtn.textContent = tr.selectImage;
- clearImageBtn.textContent = tr.removeImage;
- bulkUploadBtn.textContent = tr.loadMultiple;
- bulkUploadBtn.title = tr.loadTitle;
- printCurrentBtn.textContent = tr.printCurrent;
- printAllBtn.textContent = tr.printAll;
- redDatesInput.placeholder = tr.redPlaceholder;
- redDatesInput.title = tr.redTitle;
- autoAssignBtn.textContent = tr.autoAssign;
- clearGalleryBtn.textContent = tr.clearGallery;
- bulkGalleryStatus.textContent = tr.galleryHint;
- document.querySelector('.toolbar').setAttribute("aria-label", language === "it" ? "Controlli calendario" : "Calendar controls");
- renderSingleMonth();
- }
-
- document.querySelectorAll('input[name="language"]').forEach(radio => {
- radio.addEventListener("change", e => applyLanguage(e.target.value));
- });
-
- // Initialize with default year (2027)
- syncToYear(2027);
- applyLanguage("en");
- })();
- </script>
+  <!-- Non-printing dynamic year & month toolbar -->
+  <div class="toolbar" role="region" aria-label="Calendar controls">
+    <div class="toolbar-row">
+      <div class="toolbar-group language-picker" role="radiogroup" aria-label="Language">
+        <label><input type="radio" name="language" value="en" checked /> 🇬🇧 English</label>
+        <label><input type="radio" name="language" value="it" /> 🇮🇹 Italiano</label>
+      </div>
+      <div class="toolbar-group">
+        <label for="yearInput">
+          Year:
+          <input type="number" id="yearInput" value="2027" min="1900" max="2199" step="1" />
+        </label>
+
+        <label for="jan1WeekdaySelect">
+          Jan 1 Weekday:
+          <select id="jan1WeekdaySelect" title="Auto-calculated from year; override manually if desired">
+            <option value="0">Monday</option>
+            <option value="1">Tuesday</option>
+            <option value="2">Wednesday</option>
+            <option value="3">Thursday</option>
+            <option value="4">Friday</option>
+            <option value="5">Saturday</option>
+            <option value="6">Sunday</option>
+          </select>
+        </label>
+
+        <label for="leapYearCheckbox" title="Auto-detected from year; toggle manually to add/remove Feb 29">
+          <input type="checkbox" id="leapYearCheckbox" />
+          Leap Year (Feb 29)
+        </label>
+      </div>
+    </div>
+
+    <div class="toolbar-row">
+      <div class="toolbar-group">
+        <button type="button" class="btn" id="prevMonthBtn" title="Previous month" aria-label="Previous month">&larr; Prev</button>
+
+        <label for="monthSelect">
+          Month:
+          <select id="monthSelect">
+            <option value="0">January</option>
+            <option value="1">February</option>
+            <option value="2">March</option>
+            <option value="3">April</option>
+            <option value="4">May</option>
+            <option value="5">June</option>
+            <option value="6">July</option>
+            <option value="7">August</option>
+            <option value="8">September</option>
+            <option value="9">October</option>
+            <option value="10">November</option>
+            <option value="11">December</option>
+          </select>
+        </label>
+
+        <button type="button" class="btn" id="nextMonthBtn" title="Next month" aria-label="Next month">Next &rarr;</button>
+
+        <input type="file" id="ImageInput" accept="image/*" class="file-input-hidden" />
+        <button type="button" class="btn" id="uploadImageBtn">Select Image</button>
+        <button type="button" class="btn" id="clearImageBtn" style="display: none;">Remove Image</button>
+        <input type="file" id="bulkImageInput" accept="image/*" multiple class="file-input-hidden" />
+        <button type="button" class="btn" id="bulkUploadBtn" title="Select up to 12+ images at once">Load Multiple (12+)</button>
+      </div>
+
+      <div class="toolbar-group">
+        <button type="button" class="btn" id="printCurrentBtn">Print Current Month</button>
+        <button type="button" class="btn btn-primary" id="printAllBtn">Print All 12 Months</button>
+      </div>
+    </div>
+
+    <div class="toolbar-row">
+      <div class="toolbar-group">
+        <label for="redDatesInput">
+          Red dates (dd/mm):
+          <input
+            type="text"
+            id="redDatesInput"
+            class="red-dates-input"
+            placeholder="e.g. 25/12, 01/01 14/02"
+            title="Enter dates in dd/mm format separated by commas or spaces"
+          />
+        </label>
+      </div>
+    </div>
+
+    <!-- Bulk uploaded thumbnails (click any thumbnail to assign to the current month) -->
+    <div class="bulk-gallery-wrap" id="bulkGalleryWrap" style="display: none;">
+      <div class="bulk-gallery-header">
+        <span id="bulkGalleryStatus">Click any image below to assign it to the current month.</span>
+        <div class="toolbar-group">
+          <button type="button" class="btn" id="autoAssignBtn" title="Assign gallery images in order from January to December">Auto-Assign Jan–Dec</button>
+          <button type="button" class="btn" id="clearGalleryBtn">Clear Gallery</button>
+        </div>
+      </div>
+      <div class="bulk-gallery-grid" id="bulkGalleryGrid"></div>
+    </div>
+  </div>
+
+  <!-- Single Month Preview Container -->
+  <div class="pages-container" id="singlePageContainer"></div>
+
+  <!-- Off-screen container populated when printing all 12 months -->
+  <div class="pages-container" id="printAllContainer"></div>
+
+  <script>
+    (function () {
+      const TRANSLATIONS = {
+        en: {
+          months: ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"],
+          monthOptions: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+          days: ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
+          weekdays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+          year: "Year:", jan1: "Jan 1 Weekday:", leap: "Leap Year (Feb 29)", prev: "Prev", next: "Next",
+          month: "Month:", selectImage: "Select Image", removeImage: "Remove Image", loadMultiple: "Load Multiple (12+)",
+          printCurrent: "Print Current Month", printAll: "Print All 12 Months", redDates: "Red dates (dd/mm):",
+          redPlaceholder: "e.g. 25/12, 01/01 14/02", redTitle: "Enter dates in dd/mm format separated by commas or spaces",
+          galleryHint: "Click any image below to assign it to the current month.", autoAssign: "Auto-Assign Jan–Dec", clearGallery: "Clear Gallery",
+          previousTitle: "Previous month", nextTitle: "Next month", loadTitle: "Select up to 12+ images at once",
+          photoTitle: "Click or drag & drop your image", photoEmpty: "Drop or select",
+          illustration: "image here", browse: "Click to browse — image stays completely unmodified",
+          assigned: "photo(s) loaded — click one to assign to"
+        },
+        it: {
+          months: ["GENNAIO", "FEBBRAIO", "MARZO", "APRILE", "MAGGIO", "GIUGNO", "LUGLIO", "AGOSTO", "SETTEMBRE", "OTTOBRE", "NOVEMBRE", "DICEMBRE"],
+          monthOptions: ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"],
+          days: ["LU", "MA", "ME", "GI", "VE", "SA", "DO"],
+          weekdays: ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"],
+          year: "Anno:", jan1: "1º Gennaio:", leap: "Anno bisestile (29 feb)", prev: "Prec.", next: "Succ.",
+          month: "Mese:", selectImage: "Scegli immagine", removeImage: "Rimuovi immagine", loadMultiple: "Carica più immagini (12+)",
+          printCurrent: "Stampa mese corrente", printAll: "Stampa tutti i 12 mesi", redDates: "Date in rosso (gg/mm):",
+          redPlaceholder: "es. 25/12, 01/01 14/02", redTitle: "Inserisci le date nel formato gg/mm, separate da virgole o spazi",
+          galleryHint: "Fai clic su un'immagine qui sotto per assegnarla al mese corrente.", autoAssign: "Assegna gen–dic", clearGallery: "Svuota galleria",
+          previousTitle: "Mese precedente", nextTitle: "Mese successivo", loadTitle: "Seleziona fino a 12 o più immagini",
+          photoTitle: "Fai clic o trascina qui l'immagine", photoEmpty: "Trascina o seleziona",
+          illustration: "immagine qui", browse: "Fai clic per scegliere — l'immagine resterà invariata",
+          assigned: "foto caricate — fai clic su una per assegnarla a"
+        }
+      };
+
+      let language = "en";
+      const t = () => TRANSLATIONS[language];
+      let MONTHS = t().months;
+      let WEEKDAYS_MON_FIRST = t().days;
+
+      const BASE_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+      // Store uploaded images in memory per month index (0–11)
+      const monthImages = {};
+      // Store bulk-uploaded image pool: Array<{ name: string, src: string }>
+      let uploadedGallery = [];
+
+      // Application state
+      const state = {
+        year: 2027,
+        jan1Weekday: 4, // 0 = Mon ... 4 = Fri (Jan 1, 2027 is Friday)
+        isLeapYear: false,
+        currentMonth: 0,
+        customRedDates: new Set() // Stores normalized "day/month" strings like "25/12"
+      };
+
+      // DOM elements
+      const yearInput = document.getElementById("yearInput");
+      const jan1WeekdaySelect = document.getElementById("jan1WeekdaySelect");
+      const leapYearCheckbox = document.getElementById("leapYearCheckbox");
+      const redDatesInput = document.getElementById("redDatesInput");
+      const prevMonthBtn = document.getElementById("prevMonthBtn");
+      const nextMonthBtn = document.getElementById("nextMonthBtn");
+      const monthSelect = document.getElementById("monthSelect");
+      const ImageInput = document.getElementById("ImageInput");
+      const uploadImageBtn = document.getElementById("uploadImageBtn");
+      const clearImageBtn = document.getElementById("clearImageBtn");
+      const bulkImageInput = document.getElementById("bulkImageInput");
+      const bulkUploadBtn = document.getElementById("bulkUploadBtn");
+      const bulkGalleryWrap = document.getElementById("bulkGalleryWrap");
+      const bulkGalleryStatus = document.getElementById("bulkGalleryStatus");
+      const bulkGalleryGrid = document.getElementById("bulkGalleryGrid");
+      const autoAssignBtn = document.getElementById("autoAssignBtn");
+      const clearGalleryBtn = document.getElementById("clearGalleryBtn");
+      const printCurrentBtn = document.getElementById("printCurrentBtn");
+      const printAllBtn = document.getElementById("printAllBtn");
+      const singlePageContainer = document.getElementById("singlePageContainer");
+      const printAllContainer = document.getElementById("printAllContainer");
+
+      /**
+       * Standard Gregorian leap year calculation.
+       */
+      function calculateLeapYear(year) {
+        return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+      }
+
+      /**
+       * Returns the Monday-first weekday index (0 = Mon ... 6 = Sun) for Jan 1 of a year.
+       */
+      function calculateJan1Weekday(year) {
+        const jsDay = new Date(year, 0, 1).getDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
+        return (jsDay + 6) % 7;
+      }
+
+      /**
+       * Returns the number of days in a given month (0–11) respecting the leap year flag.
+       */
+      function getDaysInMonth(monthIndex, isLeap) {
+        if (monthIndex === 1) return isLeap ? 29 : 28;
+        return BASE_DAYS[monthIndex];
+      }
+
+      /**
+       * Computes the Monday-first starting weekday (0–6) for any month based on
+       * state.jan1Weekday and state.isLeapYear so manual overrides cascade across all 12 months.
+       */
+      function getMonthStartWeekday(monthIndex) {
+        let offset = state.jan1Weekday;
+        for (let m = 0; m < monthIndex; m++) {
+          offset = (offset + getDaysInMonth(m, state.isLeapYear)) % 7;
+        }
+        return offset;
+      }
+
+      /**
+       * Builds the reusable inline SVG corner sprig.
+       */
+      function createCornerSvg(positionClass) {
+        return `
+          <svg class="corner-ornament ${positionClass}" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 16 L84 16" />
+            <path d="M16 16 L16 84" />
+            <path d="M16 16 L46 46" />
+            <circle cx="48" cy="48" r="1.6" fill="currentColor" stroke="none" />
+            <circle cx="38" cy="24" r="1.4" fill="currentColor" stroke="none" />
+            <circle cx="24" cy="38" r="1.4" fill="currentColor" stroke="none" />
+            <path d="M26 16 C30 9, 38 7, 42 10 C38 14, 31 15, 26 16 Z" />
+            <path d="M40 16 C44 9, 52 7, 56 10 C52 14, 45 15, 40 16 Z" />
+            <path d="M54 16 C58 9, 66 7, 70 10 C66 14, 59 15, 54 16 Z" />
+            <path d="M32 16 C36 22, 43 24, 47 21 C43 17, 37 16, 32 16 Z" />
+            <path d="M46 16 C50 22, 57 24, 61 21 C57 17, 51 16, 46 16 Z" />
+            <path d="M16 26 C9 30, 7 38, 10 42 C14 38, 15 31, 16 26 Z" />
+            <path d="M16 40 C9 44, 7 52, 10 56 C14 52, 15 45, 16 40 Z" />
+            <path d="M16 54 C9 58, 7 66, 10 70 C14 66, 15 59, 16 54 Z" />
+            <path d="M16 32 C22 36, 24 43, 21 47 C17 43, 16 37, 16 32 Z" />
+            <path d="M16 46 C22 50, 24 57, 21 61 C17 57, 16 51, 16 46 Z" />
+            <path d="M29 29 C30 22, 34 19, 37 20 C36 24, 33 27, 29 29 Z" />
+            <path d="M29 29 C22 30, 19 34, 20 37 C24 36, 27 33, 29 29 Z" />
+          </svg>
+        `;
+      }
+
+      /**
+       * Builds the delicate side snowflake SVG.
+       */
+      function createSnowflakeSvg(positionClass) {
+        return `
+          <svg class="side-snowflake ${positionClass}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true">
+            <line x1="24" y1="4" x2="24" y2="44" />
+            <line x1="4" y1="24" x2="44" y2="24" />
+            <line x1="9.8" y1="9.8" x2="38.2" y2="38.2" />
+            <line x1="38.2" y1="9.8" x2="9.8" y2="38.2" />
+            <polyline points="20,9 24,13 28,9" />
+            <polyline points="20,39 24,35 28,39" />
+            <polyline points="9,20 13,24 9,28" />
+            <polyline points="39,20 35,24 39,28" />
+            <polyline points="12.5,16.5 15.5,15.5 16.5,12.5" />
+            <polyline points="35.5,31.5 32.5,32.5 31.5,35.5" />
+            <polyline points="31.5,12.5 32.5,15.5 35.5,16.5" />
+            <polyline points="16.5,35.5 15.5,32.5 12.5,31.5" />
+          </svg>
+        `;
+      }
+
+      /**
+       * Parses a comma- or space-separated list of dd/mm dates (e.g. "25/12, 1/1 14/02")
+       * into a Set of normalized "day/month" keys.
+       */
+      function parseRedDates(rawText) {
+        const result = new Set();
+        if (!rawText) return result;
+        const tokens = rawText.split(/[\s,;]+/).filter(Boolean);
+        for (const token of tokens) {
+          const match = token.match(/^(\d{1,2})\/(\d{1,2})$/);
+          if (match) {
+            const day = parseInt(match[1], 10);
+            const month = parseInt(match[2], 10);
+            if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+              result.add(`${day}/${month}`);
+            }
+          }
+        }
+        return result;
+      }
+
+      /**
+       * Generates the HTML rows for a month's Monday-start calendar table.
+       */
+      function buildCalendarRows(monthIndex) {
+        const startDay = getMonthStartWeekday(monthIndex); // 0 = Mon ... 6 = Sun
+        const totalDays = getDaysInMonth(monthIndex, state.isLeapYear);
+        const totalCells = Math.ceil((startDay + totalDays) / 7) * 7;
+        const monthNumber = monthIndex + 1;
+
+        let rowsHtml = "";
+        for (let i = 0; i < totalCells; i++) {
+          if (i % 7 === 0) rowsHtml += "<tr>";
+          const dayNum = i - startDay + 1;
+          if (dayNum >= 1 && dayNum <= totalDays) {
+            const isCustomRed = state.customRedDates.has(`${dayNum}/${monthNumber}`);
+            const redClass = isCustomRed ? ' class="red-date"' : "";
+            rowsHtml += `<td${redClass}>${dayNum}</td>`;
+          } else {
+            rowsHtml += "<td></td>";
+          }
+          if (i % 7 === 6) rowsHtml += "</tr>";
+        }
+        return rowsHtml;
+      }
+
+      /**
+       * Builds a complete, standalone printable calendar page element for a month.
+       */
+      function buildPageElement(monthIndex, interactive) {
+        const monthName = MONTHS[monthIndex];
+        const imgSrc = monthImages[monthIndex] || "";
+        const hasImg = Boolean(imgSrc);
+        const tr = t();
+
+        const page = document.createElement("main");
+        page.className = "calendar-page";
+        page.innerHTML = `
+          <div class="outer-frame-lines" aria-hidden="true">
+            <div class="line-top"></div>
+            <div class="line-bottom"></div>
+            <div class="line-left-top"></div>
+            <div class="line-left-bottom"></div>
+            <div class="line-right-top"></div>
+            <div class="line-right-bottom"></div>
+          </div>
+
+          ${createCornerSvg("corner-tl")}
+          ${createCornerSvg("corner-tr")}
+          ${createCornerSvg("corner-bl")}
+          ${createCornerSvg("corner-br")}
+          ${createSnowflakeSvg("snowflake-left")}
+          ${createSnowflakeSvg("snowflake-right")}
+
+          <div class="content-layer">
+            <header class="calendar-header">
+              <h1 class="month-title">${monthName}</h1>
+              <div class="year-subtitle">${state.year}</div>
+            </header>
+
+            <div class="photo-frame-outer">
+              <div class="photo-frame-inner" ${interactive ? `id="activeDropZone" title="${tr.photoTitle}"` : ""}>
+                ${hasImg
+                  ? `<img src="${imgSrc}" alt="${monthName} ${state.year} image" />`
+                  : `<div class="photo-placeholder">
+                      ${tr.photoEmpty} ${tr.monthOptions[monthIndex]}: ${tr.illustration}
+                      <span>${tr.browse}</span>
+                    </div>`
+                }
+              </div>
+            </div>
+
+            <div class="calendar-table-wrap">
+              <table class="calendar-grid" aria-label="${monthName} ${state.year} calendar">
+                <thead>
+                  <tr>
+                    ${WEEKDAYS_MON_FIRST.map(d => `<th>${d}</th>`).join("")}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${buildCalendarRows(monthIndex)}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        if (interactive) {
+          const dropZone = page.querySelector("#activeDropZone");
+          dropZone.addEventListener("click", () => ImageInput.click());
+
+          ["dragenter", "dragover"].forEach((ev) => {
+            dropZone.addEventListener(ev, (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              dropZone.classList.add("drag-over");
+            });
+          });
+
+          ["dragleave", "drop"].forEach((ev) => {
+            dropZone.addEventListener(ev, (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              dropZone.classList.remove("drag-over");
+            });
+          });
+
+          dropZone.addEventListener("drop", (e) => {
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+              loadFile(e.dataTransfer.files[0]);
+            }
+          });
+        }
+
+        return page;
+      }
+
+      /**
+       * Renders the currently selected month in the live preview.
+       */
+      function renderSingleMonth() {
+        singlePageContainer.innerHTML = "";
+        singlePageContainer.appendChild(buildPageElement(state.currentMonth, true));
+        clearImageBtn.style.display = monthImages[state.currentMonth] ? "inline-flex" : "none";
+        renderGallery();
+      }
+
+      /**
+       * Renders the bulk-uploaded thumbnail strip with month badges.
+       */
+      function renderGallery() {
+        if (uploadedGallery.length === 0) {
+          bulkGalleryWrap.style.display = "none";
+          bulkGalleryGrid.innerHTML = "";
+          return;
+        }
+
+        bulkGalleryWrap.style.display = "flex";
+        const monthShort = MONTHS[state.currentMonth].slice(0, 3);
+        bulkGalleryStatus.textContent = `${uploadedGallery.length} ${t().assigned} ${monthShort}:`;
+
+        bulkGalleryGrid.innerHTML = "";
+        uploadedGallery.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "gallery-thumb";
+          btn.title = `${item.name} — click to assign to ${MONTHS[state.currentMonth]}`;
+
+          if (monthImages[state.currentMonth] === item.src) {
+            btn.classList.add("is-active");
+          }
+
+          // Show which month(s) currently use this image
+          const assignedMonths = [];
+          for (let m = 0; m < 12; m++) {
+            if (monthImages[m] === item.src) assignedMonths.push(MONTHS[m].slice(0, 3));
+          }
+
+          btn.innerHTML = `
+            <img src="${item.src}" alt="${item.name}" />
+            ${assignedMonths.length ? `<span class="gallery-thumb-badge">${assignedMonths.join("/")}</span>` : ""}
+          `;
+
+          btn.addEventListener("click", () => {
+            monthImages[state.currentMonth] = item.src;
+            renderSingleMonth();
+          });
+
+          bulkGalleryGrid.appendChild(btn);
+        });
+      }
+
+      /**
+       * Reads multiple dropped/selected image files into the gallery pool.
+       */
+      function loadBulkFiles(fileList) {
+        const files = Array.from(fileList || []).filter((f) => f.type && f.type.startsWith("image/"));
+        if (files.length === 0) return;
+
+        // Sort naturally by filename (e.g., 1.png, 2.png ... 12.png)
+        files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+
+        let loadedCount = 0;
+        const newItems = new Array(files.length);
+
+        files.forEach((file, idx) => {
+          const reader = new FileReader();
+          reader.onload = function (event) {
+            newItems[idx] = { name: file.name, src: event.target.result };
+            loadedCount++;
+            if (loadedCount === files.length) {
+              uploadedGallery = uploadedGallery.concat(newItems);
+              // Automatically fill empty months in order if no images are assigned yet
+              if (Object.keys(monthImages).length === 0) {
+                uploadedGallery.slice(0, 12).forEach((item, mIdx) => {
+                  monthImages[mIdx] = item.src;
+                });
+              }
+              renderSingleMonth();
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      /**
+       * Stores an unmodified image file for the active month and re-renders.
+       */
+      function loadFile(file) {
+        if (!file || !file.type.startsWith("image/")) return;
+        const reader = new FileReader();
+        reader.onload = function (event) {
+          monthImages[state.currentMonth] = event.target.result;
+          renderSingleMonth();
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /**
+       * Applies a new year, auto-calculating Jan 1 weekday and leap year status.
+       */
+      function syncToYear(newYear) {
+        const parsed = parseInt(newYear, 10);
+        if (Number.isNaN(parsed) || parsed < 1900 || parsed > 2199) return;
+        state.year = parsed;
+        state.isLeapYear = calculateLeapYear(parsed);
+        state.jan1Weekday = calculateJan1Weekday(parsed);
+
+        jan1WeekdaySelect.value = String(state.jan1Weekday);
+        leapYearCheckbox.checked = state.isLeapYear;
+        renderSingleMonth();
+      }
+
+      // Toolbar event listeners
+      yearInput.addEventListener("change", (e) => syncToYear(e.target.value));
+      yearInput.addEventListener("input", (e) => {
+        if (e.target.value.length === 4) {
+          syncToYear(e.target.value);
+        }
+      });
+
+      // Manual override: Jan 1 weekday
+      jan1WeekdaySelect.addEventListener("change", (e) => {
+        state.jan1Weekday = parseInt(e.target.value, 10);
+        renderSingleMonth();
+      });
+
+      // Manual override: Leap year (Feb 29)
+      leapYearCheckbox.addEventListener("change", (e) => {
+        state.isLeapYear = e.target.checked;
+        renderSingleMonth();
+      });
+
+      // Custom red dates input (dd/mm separated by comma or space)
+      redDatesInput.addEventListener("input", (e) => {
+        state.customRedDates = parseRedDates(e.target.value);
+        renderSingleMonth();
+      });
+
+      // Month switcher
+      monthSelect.addEventListener("change", (e) => {
+        state.currentMonth = parseInt(e.target.value, 10);
+        renderSingleMonth();
+      });
+
+      // Previous / Next month buttons (wrap cleanly from Jan to Dec and Dec to Jan)
+      prevMonthBtn.addEventListener("click", () => {
+        state.currentMonth = (state.currentMonth + 11) % 12;
+        monthSelect.value = String(state.currentMonth);
+        renderSingleMonth();
+      });
+
+      nextMonthBtn.addEventListener("click", () => {
+        state.currentMonth = (state.currentMonth + 1) % 12;
+        monthSelect.value = String(state.currentMonth);
+        renderSingleMonth();
+      });
+
+      // Image upload & removal
+      uploadImageBtn.addEventListener("click", () => ImageInput.click());
+      ImageInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          loadFile(e.target.files[0]);
+          ImageInput.value = "";
+        }
+      });
+
+      clearImageBtn.addEventListener("click", () => {
+        delete monthImages[state.currentMonth];
+        renderSingleMonth();
+      });
+
+      // Bulk image upload & gallery actions
+      bulkUploadBtn.addEventListener("click", () => bulkImageInput.click());
+      bulkImageInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          loadBulkFiles(e.target.files);
+          bulkImageInput.value = "";
+        }
+      });
+
+      autoAssignBtn.addEventListener("click", () => {
+        uploadedGallery.slice(0, 12).forEach((item, mIdx) => {
+          monthImages[mIdx] = item.src;
+        });
+        renderSingleMonth();
+      });
+
+      clearGalleryBtn.addEventListener("click", () => {
+        uploadedGallery = [];
+        renderGallery();
+      });
+
+      // Print current month only
+      printCurrentBtn.addEventListener("click", () => {
+        document.body.classList.remove("print-all-mode");
+        window.print();
+      });
+
+      // Print all 12 months with identical alignment & page breaks
+      printAllBtn.addEventListener("click", () => {
+        printAllContainer.innerHTML = "";
+        for (let m = 0; m < 12; m++) {
+          printAllContainer.appendChild(buildPageElement(m, false));
+        }
+        document.body.classList.add("print-all-mode");
+        window.print();
+      });
+
+      window.addEventListener("afterprint", () => {
+        document.body.classList.remove("print-all-mode");
+      });
+
+      /**
+       * Switches UI and calendar labels between English and Italian.
+       */
+      function applyLanguage(nextLanguage) {
+        language = nextLanguage === "it" ? "it" : "en";
+        const tr = t();
+        MONTHS = tr.months;
+        WEEKDAYS_MON_FIRST = tr.days;
+
+        const setLabelText = (selector, value) => {
+          const label = document.querySelector(selector);
+          if (!label) return;
+          const textNode = Array.from(label.childNodes).find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+          if (textNode) textNode.textContent = "\n " + value + " ";
+        };
+        setLabelText('label[for="yearInput"]', tr.year);
+        setLabelText('label[for="jan1WeekdaySelect"]', tr.jan1);
+        setLabelText('label[for="monthSelect"]', tr.month);
+        setLabelText('label[for="redDatesInput"]', tr.redDates);
+        document.querySelectorAll("#jan1WeekdaySelect option").forEach((o, i) => o.textContent = tr.weekdays[i]);
+        document.querySelectorAll("#monthSelect option").forEach((o, i) => o.textContent = tr.monthOptions[i]);
+        const leapLabel = document.querySelector('label[for="leapYearCheckbox"]');
+        const leapText = leapLabel && Array.from(leapLabel.childNodes).find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+        if (leapText) leapText.textContent = " " + tr.leap;
+        prevMonthBtn.textContent = tr.prev;
+        prevMonthBtn.title = tr.previousTitle;
+        nextMonthBtn.textContent = tr.next;
+        nextMonthBtn.title = tr.nextTitle;
+        uploadImageBtn.textContent = tr.selectImage;
+        clearImageBtn.textContent = tr.removeImage;
+        bulkUploadBtn.textContent = tr.loadMultiple;
+        bulkUploadBtn.title = tr.loadTitle;
+        printCurrentBtn.textContent = tr.printCurrent;
+        printAllBtn.textContent = tr.printAll;
+        redDatesInput.placeholder = tr.redPlaceholder;
+        redDatesInput.title = tr.redTitle;
+        autoAssignBtn.textContent = tr.autoAssign;
+        clearGalleryBtn.textContent = tr.clearGallery;
+        bulkGalleryStatus.textContent = tr.galleryHint;
+        document.querySelector(".toolbar").setAttribute("aria-label", language === "it" ? "Controlli calendario" : "Calendar controls");
+        renderSingleMonth();
+      }
+
+      document.querySelectorAll('input[name="language"]').forEach(radio => {
+        radio.addEventListener("change", e => applyLanguage(e.target.value));
+      });
+
+      // Initialize with default year (2027)
+      syncToYear(2027);
+      applyLanguage("en");
+    })();
+  </script>
 </body>
 </html>
