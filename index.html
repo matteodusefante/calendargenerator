@@ -154,13 +154,81 @@
     }
 
     /* Bulk Image Gallery strip inside the non-printing toolbar */
-    .bulk-gallery-wrap {
+    .bulk-gallery-wrap,
+    .photo-controls-wrap {
       width: 100%;
       border-top: 1px solid #ece7dc;
       padding-top: 10px;
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+
+    .photo-controls-row {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+    }
+
+    .photo-controls-hint {
+      font-size: 12px;
+      color: #6e6552;
+    }
+
+    .segmented-toggle {
+      display: inline-flex;
+      border: 1px solid #9A8F79;
+      border-radius: 7px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .segmented-toggle button {
+      border: none;
+      background: transparent;
+      color: #363026;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      padding: 5px 11px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .segmented-toggle button + button {
+      border-left: 1px solid #c9c2b4;
+    }
+
+    .segmented-toggle button:hover {
+      background: #FAF6F0;
+    }
+
+    .segmented-toggle button.is-active {
+      background: #6E6552;
+      color: #ffffff;
+    }
+
+    .zoom-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .zoom-control input[type="range"] {
+      width: 130px;
+      accent-color: #6E6552;
+      cursor: pointer;
+    }
+
+    .zoom-value {
+      min-width: 38px;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #4a4337;
     }
 
     .bulk-gallery-header {
@@ -396,11 +464,25 @@
       background-color: var(--header-bg);
     }
 
+    .photo-frame-inner.has-image {
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .photo-frame-inner.has-image.is-panning {
+      cursor: grabbing;
+    }
+
     .photo-frame-inner img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transform-origin: center center;
       display: block;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
     }
 
     .photo-placeholder {
@@ -637,6 +719,28 @@
       </div>
     </div>
 
+    <!-- Per-month photo framing controls (shown when the current month has an image) -->
+    <div class="photo-controls-wrap" id="photoControlsWrap" style="display: none;">
+      <div class="photo-controls-row">
+        <div class="toolbar-group">
+          <div class="segmented-toggle" role="group" aria-label="Photo fit mode" id="photoFitGroup">
+            <button type="button" id="fitCoverBtn" class="is-active" data-fit="cover" aria-pressed="true">Cover</button>
+            <button type="button" id="fitContainBtn" data-fit="contain" aria-pressed="false">Fit</button>
+          </div>
+
+          <label for="photoZoomInput" class="zoom-control">
+            Zoom:
+            <input type="range" id="photoZoomInput" min="1" max="3" step="0.01" value="1" />
+            <span class="zoom-value" id="photoZoomValue">100%</span>
+          </label>
+
+          <button type="button" class="btn" id="resetPhotoBtn" title="Reset pan, zoom, and fit for this month">Reset Framing</button>
+        </div>
+
+        <span class="photo-controls-hint" id="photoControlsHint">Drag photo to reposition · double-click to reset</span>
+      </div>
+    </div>
+
     <!-- Bulk uploaded thumbnails (click any thumbnail to assign to the current month) -->
     <div class="bulk-gallery-wrap" id="bulkGalleryWrap" style="display: none;">
       <div class="bulk-gallery-header">
@@ -681,6 +785,10 @@
           galleryHint: "Click any image below to assign it to the current month.", autoAssign: "Auto-Assign Jan–Dec", clearGallery: "Clear Gallery",
           previousTitle: "Previous month", nextTitle: "Next month", loadTitle: "Select up to 12+ images at once",
           photoTitle: "Click or drag & drop your image", photoEmpty: "Drop or select",
+          photoPanTitle: "Drag to reposition photo · double-click to reset · drop a file to replace",
+          fitGroupLabel: "Photo fit mode", fitCover: "Cover", fitContain: "Fit",
+          zoomLabel: "Zoom:", resetFraming: "Reset Framing", resetFramingTitle: "Reset pan, zoom, and fit for this month",
+          photoHint: "Drag photo to reposition · double-click to reset",
           illustration: "image here", browse: "Click to browse — image stays completely unmodified",
           assigned: "photo(s) loaded — click one to assign to"
         },
@@ -706,6 +814,10 @@
           galleryHint: "Fai clic su un'immagine qui sotto per assegnarla al mese corrente.", autoAssign: "Assegna gen–dic", clearGallery: "Svuota galleria",
           previousTitle: "Mese precedente", nextTitle: "Mese successivo", loadTitle: "Seleziona fino a 12 o più immagini",
           photoTitle: "Fai clic o trascina qui l'immagine", photoEmpty: "Trascina o seleziona",
+          photoPanTitle: "Trascina per riposizionare · doppio clic per ripristinare · rilascia un file per sostituire",
+          fitGroupLabel: "Modalità adattamento foto", fitCover: "Riempi", fitContain: "Adatta",
+          zoomLabel: "Zoom:", resetFraming: "Ripristina inquadratura", resetFramingTitle: "Ripristina posizione, zoom e adattamento per questo mese",
+          photoHint: "Trascina la foto per riposizionare · doppio clic per ripristinare",
           illustration: "immagine qui", browse: "Fai clic per scegliere — l'immagine resterà invariata",
           assigned: "foto caricate — fai clic su una per assegnarla a"
         }
@@ -720,6 +832,8 @@
 
       // Store uploaded images in memory per month index (0–11)
       const monthImages = {};
+      // Store per-month photo framing settings: { x: % width, y: % height, zoom: 1..3, fit: "cover"|"contain" }
+      const monthPhotoSettings = {};
       // Store bulk-uploaded image pool: Array<{ name: string, src: string }>
       let uploadedGallery = [];
 
@@ -745,6 +859,14 @@
       const ImageInput = document.getElementById("ImageInput");
       const uploadImageBtn = document.getElementById("uploadImageBtn");
       const clearImageBtn = document.getElementById("clearImageBtn");
+      const photoControlsWrap = document.getElementById("photoControlsWrap");
+      const photoFitGroup = document.getElementById("photoFitGroup");
+      const fitCoverBtn = document.getElementById("fitCoverBtn");
+      const fitContainBtn = document.getElementById("fitContainBtn");
+      const photoZoomInput = document.getElementById("photoZoomInput");
+      const photoZoomValue = document.getElementById("photoZoomValue");
+      const resetPhotoBtn = document.getElementById("resetPhotoBtn");
+      const photoControlsHint = document.getElementById("photoControlsHint");
       const bulkImageInput = document.getElementById("bulkImageInput");
       const bulkUploadBtn = document.getElementById("bulkUploadBtn");
       const bulkGalleryWrap = document.getElementById("bulkGalleryWrap");
@@ -1054,6 +1176,99 @@
       }
 
       /**
+       * Returns the saved framing settings object for a month, initializing defaults if missing.
+       */
+      function getPhotoSettings(monthIndex) {
+        if (!monthPhotoSettings[monthIndex]) {
+          monthPhotoSettings[monthIndex] = { x: 0, y: 0, zoom: 1, fit: "cover" };
+        }
+        return monthPhotoSettings[monthIndex];
+      }
+
+      /**
+       * Computes the rendered base image dimensions inside the box before zoom is applied.
+       */
+      function getBaseDrawSize(natW, natH, boxW, boxH, fit) {
+        if (!natW || !natH || !boxW || !boxH) return { w: boxW, h: boxH };
+        const natRatio = natW / natH;
+        const boxRatio = boxW / boxH;
+        if (fit === "contain") {
+          return natRatio > boxRatio
+            ? { w: boxW, h: boxW / natRatio }
+            : { w: boxH * natRatio, h: boxH };
+        }
+        return natRatio > boxRatio
+          ? { w: boxH * natRatio, h: boxH }
+          : { w: boxW, h: boxW / natRatio };
+      }
+
+      /**
+       * Clamps percentage pan offsets so the image stays bounded cleanly within the frame.
+       */
+      function clampPhotoPan(settings, natW, natH, boxW, boxH) {
+        if (!natW || !natH || !boxW || !boxH) return { x: 0, y: 0 };
+        const base = getBaseDrawSize(natW, natH, boxW, boxH, settings.fit);
+        const maxX = Math.max(0, (base.w * settings.zoom - boxW) / 2);
+        const maxY = Math.max(0, (base.h * settings.zoom - boxH) / 2);
+        const xPx = Math.max(-maxX, Math.min(maxX, (settings.x / 100) * boxW));
+        const yPx = Math.max(-maxY, Math.min(maxY, (settings.y / 100) * boxH));
+        return {
+          x: boxW ? (xPx / boxW) * 100 : 0,
+          y: boxH ? (yPx / boxH) * 100 : 0
+        };
+      }
+
+      /**
+       * Builds the inline CSS style for a month's image transform and fit mode.
+       */
+      function getPhotoInlineStyle(settings) {
+        return `object-fit: ${settings.fit}; transform: translate(${settings.x.toFixed(3)}%, ${settings.y.toFixed(3)}%) scale(${settings.zoom.toFixed(3)});`;
+      }
+
+      /**
+       * Applies the saved settings to the active preview image element and clamps bounds.
+       */
+      function applyActivePhotoStyle() {
+        const dropZone = singlePageContainer.querySelector("#activeDropZone");
+        const img = dropZone ? dropZone.querySelector("img") : null;
+        if (!dropZone || !img) return;
+        const settings = getPhotoSettings(state.currentMonth);
+        if (img.complete && img.naturalWidth > 0) {
+          const clamped = clampPhotoPan(settings, img.naturalWidth, img.naturalHeight, dropZone.clientWidth, dropZone.clientHeight);
+          settings.x = clamped.x;
+          settings.y = clamped.y;
+        }
+        img.style.objectFit = settings.fit;
+        img.style.transform = `translate(${settings.x.toFixed(3)}%, ${settings.y.toFixed(3)}%) scale(${settings.zoom.toFixed(3)})`;
+      }
+
+      /**
+       * Syncs the toolbar's Cover/Fit toggle and zoom slider with the active month.
+       */
+      function syncPhotoControls() {
+        const hasImg = Boolean(monthImages[state.currentMonth]);
+        photoControlsWrap.style.display = hasImg ? "flex" : "none";
+        if (!hasImg) return;
+        const settings = getPhotoSettings(state.currentMonth);
+        const isCover = settings.fit !== "contain";
+        fitCoverBtn.classList.toggle("is-active", isCover);
+        fitCoverBtn.setAttribute("aria-pressed", String(isCover));
+        fitContainBtn.classList.toggle("is-active", !isCover);
+        fitContainBtn.setAttribute("aria-pressed", String(!isCover));
+        photoZoomInput.value = String(settings.zoom);
+        photoZoomValue.textContent = `${Math.round(settings.zoom * 100)}%`;
+      }
+
+      /**
+       * Resets pan, zoom, and fit mode for the active month back to defaults.
+       */
+      function resetCurrentPhotoSettings() {
+        monthPhotoSettings[state.currentMonth] = { x: 0, y: 0, zoom: 1, fit: "cover" };
+        syncPhotoControls();
+        applyActivePhotoStyle();
+      }
+
+      /**
        * Builds a complete, standalone printable calendar page element for a month.
        */
       function buildPageElement(monthIndex, interactive) {
@@ -1061,6 +1276,7 @@
         const imgSrc = monthImages[monthIndex] || "";
         const hasImg = Boolean(imgSrc);
         const tr = t();
+        const photoSettings = getPhotoSettings(monthIndex);
 
         const page = document.createElement("main");
         page.className = "calendar-page";
@@ -1074,9 +1290,9 @@
             </header>
 
             <div class="photo-frame-outer">
-              <div class="photo-frame-inner" ${interactive ? `id="activeDropZone" title="${tr.photoTitle}"` : ""}>
+              <div class="photo-frame-inner${hasImg ? " has-image" : ""}" ${interactive ? `id="activeDropZone" title="${hasImg ? tr.photoPanTitle : tr.photoTitle}"` : ""}>
                 ${hasImg
-                  ? `<img src="${imgSrc}" alt="${monthName} ${state.year} image" />`
+                  ? `<img src="${imgSrc}" alt="${monthName} ${state.year} image" draggable="false" style="${getPhotoInlineStyle(photoSettings)}" />`
                   : `<div class="photo-placeholder">
                       ${tr.photoEmpty} ${tr.monthOptions[monthIndex]}: ${tr.illustration}
                       <span>${tr.browse}</span>
@@ -1102,7 +1318,67 @@
 
         if (interactive) {
           const dropZone = page.querySelector("#activeDropZone");
-          dropZone.addEventListener("click", () => ImageInput.click());
+          const img = dropZone.querySelector("img");
+
+          if (!hasImg) {
+            dropZone.addEventListener("click", () => ImageInput.click());
+          } else if (img) {
+            img.addEventListener("load", () => applyActivePhotoStyle());
+
+            let panSession = null;
+
+            dropZone.addEventListener("pointerdown", (e) => {
+              if (e.button !== 0) return;
+              e.preventDefault();
+              const settings = getPhotoSettings(monthIndex);
+              panSession = {
+                pointerId: e.pointerId,
+                startClientX: e.clientX,
+                startClientY: e.clientY,
+                startX: settings.x,
+                startY: settings.y,
+                boxW: dropZone.clientWidth,
+                boxH: dropZone.clientHeight,
+                natW: img.naturalWidth,
+                natH: img.naturalHeight
+              };
+              dropZone.classList.add("is-panning");
+              dropZone.setPointerCapture(e.pointerId);
+            });
+
+            dropZone.addEventListener("pointermove", (e) => {
+              if (!panSession || e.pointerId !== panSession.pointerId) return;
+              const settings = getPhotoSettings(monthIndex);
+              const dxPct = panSession.boxW ? ((e.clientX - panSession.startClientX) / panSession.boxW) * 100 : 0;
+              const dyPct = panSession.boxH ? ((e.clientY - panSession.startClientY) / panSession.boxH) * 100 : 0;
+              const clamped = clampPhotoPan(
+                { x: panSession.startX + dxPct, y: panSession.startY + dyPct, zoom: settings.zoom, fit: settings.fit },
+                panSession.natW,
+                panSession.natH,
+                panSession.boxW,
+                panSession.boxH
+              );
+              settings.x = clamped.x;
+              settings.y = clamped.y;
+              img.style.transform = `translate(${settings.x.toFixed(3)}%, ${settings.y.toFixed(3)}%) scale(${settings.zoom.toFixed(3)})`;
+            });
+
+            const endPan = (e) => {
+              if (!panSession || e.pointerId !== panSession.pointerId) return;
+              panSession = null;
+              dropZone.classList.remove("is-panning");
+              if (dropZone.hasPointerCapture(e.pointerId)) {
+                dropZone.releasePointerCapture(e.pointerId);
+              }
+            };
+
+            dropZone.addEventListener("pointerup", endPan);
+            dropZone.addEventListener("pointercancel", endPan);
+            dropZone.addEventListener("dblclick", (e) => {
+              e.preventDefault();
+              resetCurrentPhotoSettings();
+            });
+          }
 
           ["dragenter", "dragover"].forEach((ev) => {
             dropZone.addEventListener(ev, (e) => {
@@ -1137,6 +1413,7 @@
         singlePageContainer.innerHTML = "";
         singlePageContainer.appendChild(buildPageElement(state.currentMonth, true));
         clearImageBtn.style.display = monthImages[state.currentMonth] ? "inline-flex" : "none";
+        syncPhotoControls();
         renderGallery();
       }
 
@@ -1177,7 +1454,10 @@
           `;
 
           btn.addEventListener("click", () => {
-            monthImages[state.currentMonth] = item.src;
+            if (monthImages[state.currentMonth] !== item.src) {
+              monthImages[state.currentMonth] = item.src;
+              delete monthPhotoSettings[state.currentMonth];
+            }
             renderSingleMonth();
           });
 
@@ -1226,6 +1506,7 @@
         const reader = new FileReader();
         reader.onload = function (event) {
           monthImages[state.currentMonth] = event.target.result;
+          delete monthPhotoSettings[state.currentMonth];
           renderSingleMonth();
         };
         reader.readAsDataURL(file);
@@ -1321,8 +1602,29 @@
 
       clearImageBtn.addEventListener("click", () => {
         delete monthImages[state.currentMonth];
+        delete monthPhotoSettings[state.currentMonth];
         renderSingleMonth();
       });
+
+      // Per-month photo framing controls: Cover / Fit toggle, zoom slider, and reset
+      [fitCoverBtn, fitContainBtn].forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const settings = getPhotoSettings(state.currentMonth);
+          settings.fit = btn.dataset.fit === "contain" ? "contain" : "cover";
+          syncPhotoControls();
+          applyActivePhotoStyle();
+        });
+      });
+
+      photoZoomInput.addEventListener("input", (e) => {
+        const settings = getPhotoSettings(state.currentMonth);
+        const parsed = parseFloat(e.target.value);
+        settings.zoom = Number.isNaN(parsed) ? 1 : Math.min(3, Math.max(1, parsed));
+        photoZoomValue.textContent = `${Math.round(settings.zoom * 100)}%`;
+        applyActivePhotoStyle();
+      });
+
+      resetPhotoBtn.addEventListener("click", resetCurrentPhotoSettings);
 
       // Bulk image upload & gallery actions
       bulkUploadBtn.addEventListener("click", () => bulkImageInput.click());
@@ -1335,7 +1637,10 @@
 
       autoAssignBtn.addEventListener("click", () => {
         uploadedGallery.slice(0, 12).forEach((item, mIdx) => {
-          monthImages[mIdx] = item.src;
+          if (monthImages[mIdx] !== item.src) {
+            monthImages[mIdx] = item.src;
+            delete monthPhotoSettings[mIdx];
+          }
         });
         renderSingleMonth();
       });
@@ -1382,6 +1687,13 @@
         setLabelText('label[for="monthSelect"]', tr.month);
         setLabelText('label[for="redDatesInput"]', tr.redDates);
         setLabelText('label[for="frameStyleSelect"]', tr.frame);
+        setLabelText('label[for="photoZoomInput"]', tr.zoomLabel);
+        photoFitGroup.setAttribute("aria-label", tr.fitGroupLabel);
+        fitCoverBtn.textContent = tr.fitCover;
+        fitContainBtn.textContent = tr.fitContain;
+        resetPhotoBtn.textContent = tr.resetFraming;
+        resetPhotoBtn.title = tr.resetFramingTitle;
+        photoControlsHint.textContent = tr.photoHint;
         document.querySelectorAll("#jan1WeekdaySelect option").forEach((o, i) => o.textContent = tr.weekdays[i]);
         document.querySelectorAll("#monthSelect option").forEach((o, i) => o.textContent = tr.monthOptions[i]);
         document.querySelectorAll("#frameStyleSelect option").forEach((o) => {
