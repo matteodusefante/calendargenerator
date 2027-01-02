@@ -1810,10 +1810,11 @@
       }
 
       /**
-       * Builds the inline CSS style for a month's image transform and fit mode.
+       * Validates that an image source is a safe raster data URL (blocks javascript:,
+       * external tracking URLs, and SVG scripts when loading stored/imported data).
        */
-      function getPhotoInlineStyle(settings) {
-        return `object-fit: ${settings.fit}; transform: translate(${settings.x.toFixed(3)}%, ${settings.y.toFixed(3)}%) scale(${settings.zoom.toFixed(3)});`;
+      function isSafeImageSrc(src) {
+        return typeof src === "string" && /^data:image\/(?:png|jpe?g|gif|webp|avif|bmp|tiff?|heic|heif);base64,/i.test(src);
       }
 
       /**
@@ -1866,8 +1867,8 @@
        */
       function buildPageElement(monthIndex, interactive) {
         const monthName = MONTHS[monthIndex];
-        const imgSrc = monthImages[monthIndex] || "";
-        const hasImg = Boolean(imgSrc);
+        const rawImgSrc = monthImages[monthIndex] || "";
+        const hasImg = isSafeImageSrc(rawImgSrc);
         const tr = t();
         const photoSettings = getPhotoSettings(monthIndex);
 
@@ -1883,9 +1884,9 @@
             </header>
 
             <div class="photo-frame-outer">
-              <div class="photo-frame-inner${hasImg ? " has-image" : ""}" ${interactive ? `id="activeDropZone" title="${hasImg ? tr.photoPanTitle : tr.photoTitle}"` : ""}>
+              <div class="photo-frame-inner${hasImg ? " has-image" : ""}" ${interactive ? `id="activeDropZone"` : ""}>
                 ${hasImg
-                  ? `<img src="${imgSrc}" alt="${monthName} ${state.year} image" draggable="false" style="${getPhotoInlineStyle(photoSettings)}" />`
+                  ? ""
                   : `<div class="photo-placeholder">
                       ${tr.photoEmpty} ${tr.monthOptions[monthIndex]}
                       <span>${tr.browse}</span>
@@ -1909,9 +1910,24 @@
           </div>
         `;
 
+        const photoFrameInner = page.querySelector(".photo-frame-inner");
+        if (interactive && photoFrameInner) {
+          photoFrameInner.title = hasImg ? tr.photoPanTitle : tr.photoTitle;
+        }
+        let imgEl = null;
+        if (hasImg && photoFrameInner) {
+          imgEl = document.createElement("img");
+          imgEl.src = rawImgSrc;
+          imgEl.alt = `${monthName} ${state.year} image`;
+          imgEl.draggable = false;
+          imgEl.style.objectFit = photoSettings.fit === "contain" ? "contain" : "cover";
+          imgEl.style.transform = `translate(${photoSettings.x.toFixed(3)}%, ${photoSettings.y.toFixed(3)}%) scale(${photoSettings.zoom.toFixed(3)})`;
+          photoFrameInner.appendChild(imgEl);
+        }
+
         if (interactive) {
           const dropZone = page.querySelector("#activeDropZone");
-          const img = dropZone.querySelector("img");
+          const img = imgEl;
 
           if (!hasImg) {
             dropZone.addEventListener("click", () => ImageInput.click());
@@ -2091,10 +2107,16 @@
             if (monthImages[m] === item.src) assignedMonths.push(MONTHS[m].slice(0, 3));
           }
 
-          btn.innerHTML = `
-            <img src="${item.src}" alt="${item.name}" />
-            ${assignedMonths.length ? `<span class="gallery-thumb-badge">${assignedMonths.join("/")}</span>` : ""}
-          `;
+          const thumbImg = document.createElement("img");
+          thumbImg.src = item.src;
+          thumbImg.alt = item.name;
+          btn.appendChild(thumbImg);
+          if (assignedMonths.length) {
+            const badge = document.createElement("span");
+            badge.className = "gallery-thumb-badge";
+            badge.textContent = assignedMonths.join("/");
+            btn.appendChild(badge);
+          }
 
           btn.addEventListener("click", () => {
             if (monthImages[state.currentMonth] !== item.src) {
@@ -2143,7 +2165,7 @@
             loadedCount++;
             if (loadedCount === files.length) {
               const uniqueNew = newItems.filter(
-                (item) => !uploadedGallery.some((existing) => existing.src === item.src)
+                (item) => item && isSafeImageSrc(item.src) && !uploadedGallery.some((existing) => existing.src === item.src)
               );
               uploadedGallery = uploadedGallery.concat(uniqueNew);
               // Automatically fill empty months in order if no images are assigned yet
@@ -2170,6 +2192,7 @@
         const reader = new FileReader();
         reader.onload = function (event) {
           const src = event.target.result;
+          if (!isSafeImageSrc(src)) return;
           monthImages[state.currentMonth] = src;
           delete monthPhotoSettings[state.currentMonth];
           if (!uploadedGallery.some((item) => item.src === src)) {
@@ -2304,7 +2327,7 @@
 
               if (data.monthImages && typeof data.monthImages === "object") {
                 for (let m = 0; m < 12; m++) {
-                  if (typeof data.monthImages[m] === "string" && data.monthImages[m]) {
+                  if (isSafeImageSrc(data.monthImages[m])) {
                     monthImages[m] = data.monthImages[m];
                   }
                 }
@@ -2326,7 +2349,7 @@
 
               if (Array.isArray(data.uploadedGallery)) {
                 uploadedGallery = data.uploadedGallery
-                  .filter(item => item && typeof item.src === "string")
+                  .filter(item => item && isSafeImageSrc(item.src))
                   .map(item => ({ name: typeof item.name === "string" ? item.name : "image", src: item.src }));
               }
 
@@ -2451,7 +2474,7 @@
             Object.keys(monthImages).forEach(k => delete monthImages[k]);
             if (parsed.monthImages && typeof parsed.monthImages === "object") {
               for (let m = 0; m < 12; m++) {
-                if (typeof parsed.monthImages[m] === "string" && parsed.monthImages[m]) {
+                if (isSafeImageSrc(parsed.monthImages[m])) {
                   monthImages[m] = parsed.monthImages[m];
                 }
               }
@@ -2473,7 +2496,7 @@
             }
 
             uploadedGallery = Array.isArray(parsed.uploadedGallery)
-              ? parsed.uploadedGallery.filter(item => item && typeof item.src === "string")
+              ? parsed.uploadedGallery.filter(item => item && isSafeImageSrc(item.src))
                   .map(item => ({ name: typeof item.name === "string" ? item.name : "image", src: item.src }))
               : [];
 
