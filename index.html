@@ -191,6 +191,17 @@
       color: #ffffff;
     }
 
+    .btn-danger {
+      border-color: #c88b86;
+      color: #8c261f;
+    }
+
+    .btn-danger:hover {
+      background: #fdf3f2;
+      border-color: #B3261E;
+      color: #B3261E;
+    }
+
     .file-input-hidden {
       display: none;
     }
@@ -732,24 +743,32 @@
       color: #6E6552;
     }
 
+    /* Screen-invisible wrapper used to scale & center each page to fit any print paper size */
+    .print-sheet {
+      display: contents;
+    }
+
     /* Print container for all 12 months (hidden on screen unless printing all) */
     #printAllContainer {
       display: none;
     }
 
     /* =========================================================================
-       PRINT STYLES — Pure white A4/Letter portrait, crisp vector borders
+       PRINT STYLES — Proportionally scales & centers 720×980 page to fit any
+       paper size/orientation (A4, US Letter, A5, etc.) with crisp vectors.
        ========================================================================= */
     @page {
-      size: portrait;
+      size: auto;
       margin: 0;
     }
 
     @media print {
+      html,
       body {
         background: #FFFFFF !important;
-        margin: 0;
-        padding: 0;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100%;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
@@ -767,21 +786,42 @@
       }
 
       .pages-container {
+        display: block !important;
         padding: 0 !important;
         margin: 0 !important;
         gap: 0 !important;
       }
 
-      .calendar-page {
-        box-shadow: none !important;
-        margin: 0 auto !important;
+      .print-sheet {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 100vw;
+        height: calc(100vh - 1px);
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
         page-break-after: always;
         break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
       }
 
-      .calendar-page:last-child {
+      .print-sheet:last-child {
         page-break-after: auto;
         break-after: auto;
+      }
+
+      .calendar-page {
+        width: 720px !important;
+        height: 980px !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        flex-shrink: 0 !important;
+        transform-origin: center center !important;
+        transform: scale(min(calc(100vw / 720px), calc(100vh / 980px))) !important;
+        page-break-after: auto !important;
+        break-after: auto !important;
       }
 
       /* Toggle single-month vs all-12-months print mode */
@@ -791,7 +831,47 @@
       }
 
       body.print-all-mode #printAllContainer {
-        display: flex !important;
+        display: block !important;
+      }
+
+      /* Safari/WebKit print override: remove flex/100vh/overflow:hidden/transform
+         and use layout-level zoom so all 4 frame borders fit cleanly on both A4
+         and US Letter (even with Safari margins) without drifting or clipping.
+         Chrome/Edge/Firefox keep the scaled fit-to-page rules above unchanged. */
+      html.is-safari,
+      html.is-safari body {
+        display: block !important;
+        min-height: 0 !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      html.is-safari .print-sheet {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 16mm 0 0 0 !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      html.is-safari .print-sheet:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
+      html.is-safari .calendar-page {
+        width: 720px !important;
+        height: 980px !important;
+        margin: 0 auto !important;
+        zoom: 1.01;
+        transform: none !important;
+        box-shadow: none !important;
       }
     }
   </style>
@@ -917,6 +997,7 @@
         <input type="file" id="importProjectInput" accept=".json,application/json" class="file-input-hidden" />
         <button type="button" class="btn" id="exportProjectBtn" title="Download project file (.json) including photos and settings">Export Project (.json)</button>
         <button type="button" class="btn" id="importProjectBtn" title="Load a previously exported project file (.json)">Import Project</button>
+        <button type="button" class="btn btn-danger" id="resetAllBtn" title="Clear all images, dates, and settings to start a fresh calendar">New Calendar</button>
       </div>
     </div>
 
@@ -977,6 +1058,12 @@
 
   <script>
     (function () {
+      // Tag Safari/WebKit so print CSS uses WebKit-safe pagination without affecting Chrome
+      const isSafari = /^((?!chrome|android|crios|fxios|edg|opr|opera).)*safari/i.test(navigator.userAgent);
+      if (isSafari) {
+        document.documentElement.classList.add("is-safari");
+      }
+
       const TRANSLATIONS = {
         en: {
           months: ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"],
@@ -1021,6 +1108,9 @@
           },
           exportProject: "Export Project (.json)", exportProjectTitle: "Download project file (.json) including photos and settings",
           importProject: "Import Project", importProjectTitle: "Load a previously exported project file (.json)",
+          resetAll: "New Calendar", resetAllTitle: "Clear all images, dates, and settings to start a fresh calendar",
+          resetAllConfirm: "Clear all images, red dates, holiday selections, and start a fresh calendar? Consider exporting your project first if you want a backup.",
+          statusReset: "Started a fresh calendar.",
           statusDefault: "Settings and photos auto-save in this browser.",
           statusSaved: "Settings saved.",
           statusExported: "Project exported.",
@@ -1038,12 +1128,12 @@
           },
           galleryHint: "Click any image below to assign it to the current month.", autoAssign: "Auto-Assign Jan–Dec", clearGallery: "Clear Gallery",
           previousTitle: "Previous month", nextTitle: "Next month", loadTitle: "Select up to 12+ images at once",
-          photoTitle: "Click or drag & drop your image", photoEmpty: "Drop or select",
+          photoTitle: "Click or drag & drop a photo", photoEmpty: "Add a photo for",
           photoPanTitle: "Drag to reposition photo · double-click to reset · drop a file to replace",
           fitGroupLabel: "Photo fit mode", fitCover: "Cover", fitContain: "Fit",
           zoomLabel: "Zoom:", resetFraming: "Reset Framing", resetFramingTitle: "Reset pan, zoom, and fit for this month",
           photoHint: "Drag photo to reposition · double-click to reset",
-          illustration: "image here", browse: "Click to browse — image stays completely unmodified",
+          browse: "Click to browse or drag and drop",
           assigned: "photo(s) loaded — click one to assign to"
         },
         it: {
@@ -1089,6 +1179,9 @@
           },
           exportProject: "Esporta progetto (.json)", exportProjectTitle: "Scarica il file del progetto (.json) con foto e impostazioni",
           importProject: "Importa progetto", importProjectTitle: "Carica un file di progetto esportato in precedenza (.json)",
+          resetAll: "Nuovo calendario", resetAllTitle: "Cancella tutte le immagini, le date e le impostazioni per iniziare un nuovo calendario",
+          resetAllConfirm: "Cancellare tutte le immagini, le date in rosso e le festività selezionate per iniziare un nuovo calendario? Esporta prima il progetto se desideri un backup.",
+          statusReset: "Nuovo calendario avviato.",
           statusDefault: "Impostazioni e foto si salvano automaticamente nel browser.",
           statusSaved: "Impostazioni salvate.",
           statusExported: "Progetto esportato.",
@@ -1106,12 +1199,12 @@
           },
           galleryHint: "Fai clic su un'immagine qui sotto per assegnarla al mese corrente.", autoAssign: "Assegna gen–dic", clearGallery: "Svuota galleria",
           previousTitle: "Mese precedente", nextTitle: "Mese successivo", loadTitle: "Seleziona fino a 12 o più immagini",
-          photoTitle: "Fai clic o trascina qui l'immagine", photoEmpty: "Trascina o seleziona",
+          photoTitle: "Clicca o trascina una foto", photoEmpty: "Aggiungi una foto per",
           photoPanTitle: "Trascina per riposizionare · doppio clic per ripristinare · rilascia un file per sostituire",
           fitGroupLabel: "Modalità adattamento foto", fitCover: "Riempi", fitContain: "Adatta",
           zoomLabel: "Zoom:", resetFraming: "Ripristina inquadratura", resetFramingTitle: "Ripristina posizione, zoom e adattamento per questo mese",
           photoHint: "Trascina la foto per riposizionare · doppio clic per ripristinare",
-          illustration: "immagine qui", browse: "Fai clic per scegliere — l'immagine resterà invariata",
+          browse: "Clicca per scegliere o trascina qui",
           assigned: "foto caricate — fai clic su una per assegnarla a"
         }
       };
@@ -1164,6 +1257,7 @@
       const exportProjectBtn = document.getElementById("exportProjectBtn");
       const importProjectBtn = document.getElementById("importProjectBtn");
       const importProjectInput = document.getElementById("importProjectInput");
+      const resetAllBtn = document.getElementById("resetAllBtn");
       const sidePrevMonthBtn = document.getElementById("sidePrevMonthBtn");
       const sideNextMonthBtn = document.getElementById("sideNextMonthBtn");
       const monthSelect = document.getElementById("monthSelect");
@@ -1737,7 +1831,7 @@
                 ${hasImg
                   ? `<img src="${imgSrc}" alt="${monthName} ${state.year} image" draggable="false" style="${getPhotoInlineStyle(photoSettings)}" />`
                   : `<div class="photo-placeholder">
-                      ${tr.photoEmpty} ${tr.monthOptions[monthIndex]}: ${tr.illustration}
+                      ${tr.photoEmpty} ${tr.monthOptions[monthIndex]}
                       <span>${tr.browse}</span>
                     </div>`
                 }
@@ -1848,7 +1942,10 @@
           });
         }
 
-        return page;
+        const sheet = document.createElement("div");
+        sheet.className = "print-sheet";
+        sheet.appendChild(page);
+        return sheet;
       }
 
       /**
@@ -1963,14 +2060,19 @@
       }
 
       /**
-       * Stores an unmodified image file for the active month and re-renders.
+       * Stores an unmodified image file for the active month, adds it to the gallery
+       * so it appears badged for this month, and re-renders.
        */
       function loadFile(file) {
         if (!file || !file.type.startsWith("image/")) return;
         const reader = new FileReader();
         reader.onload = function (event) {
-          monthImages[state.currentMonth] = event.target.result;
+          const src = event.target.result;
+          monthImages[state.currentMonth] = src;
           delete monthPhotoSettings[state.currentMonth];
+          if (!uploadedGallery.some((item) => item.src === src)) {
+            uploadedGallery.push({ name: file.name, src });
+          }
           hasUserModifiedMedia = true;
           saveMedia();
           renderSingleMonth();
@@ -2372,9 +2474,55 @@
         }
       });
 
-      // Export / Import project (.json including photos)
+      /**
+       * Clears all uploaded images, framing settings, dates, holidays, and resets
+       * the calendar back to a fresh default state (preserving the active language).
+       */
+      function resetCalendar() {
+        if (!window.confirm(t().resetAllConfirm)) return;
+
+        isHydrating = true;
+        Object.keys(monthImages).forEach(k => delete monthImages[k]);
+        Object.keys(monthPhotoSettings).forEach(k => delete monthPhotoSettings[k]);
+        uploadedGallery = [];
+        printAllContainer.innerHTML = "";
+
+        state.year = 2027;
+        state.isLeapYear = calculateLeapYear(2027);
+        state.jan1Weekday = calculateJan1Weekday(2027);
+        state.currentMonth = 0;
+        state.frameStyle = "vintage";
+        state.theme = "classic";
+        state.holidays = { it: false, dk: false };
+        state.customRedDates = new Set();
+
+        yearInput.value = String(state.year);
+        jan1WeekdaySelect.value = String(state.jan1Weekday);
+        leapYearCheckbox.checked = state.isLeapYear;
+        monthSelect.value = "0";
+        frameStyleSelect.value = state.frameStyle;
+        redDatesInput.value = "";
+        holidayItCheckbox.checked = false;
+        holidayDkCheckbox.checked = false;
+
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {
+          // Ignore storage unavailability
+        }
+
+        isHydrating = false;
+        hasUserModifiedMedia = true;
+        saveSettings();
+        saveMedia();
+        renderSingleMonth();
+        showProjectStatus(t().statusReset, false);
+      }
+
+      // Export / Import project (.json including photos) & New Calendar reset
       exportProjectBtn.addEventListener("click", exportProject);
       importProjectBtn.addEventListener("click", () => importProjectInput.click());
+      resetAllBtn.addEventListener("click", resetCalendar);
       importProjectInput.addEventListener("change", (e) => {
         if (e.target.files && e.target.files[0]) {
           importProjectFile(e.target.files[0]);
@@ -2420,22 +2568,25 @@
 
       clearImageBtn.addEventListener("click", clearCurrentImage);
 
-      // Keyboard shortcuts: Left/Right arrows navigate months, Delete (Canc) removes current photo
+      // Keyboard shortcuts: Left/Right arrows navigate months, Delete (Canc) or Backspace removes current photo
       document.addEventListener("keydown", (e) => {
         if (e.metaKey || e.ctrlKey || e.altKey) return;
         const target = e.target;
         const tag = target && target.tagName ? target.tagName.toUpperCase() : "";
-        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (target && target.isContentEditable)) {
-          return;
-        }
+        const inputType = tag === "INPUT" && target.type ? target.type.toLowerCase() : "";
+        const isTextInput =
+          tag === "TEXTAREA" ||
+          (target && target.isContentEditable) ||
+          (tag === "INPUT" && !["checkbox", "radio", "range", "button", "submit", "reset", "file", "color"].includes(inputType));
 
-        if (e.key === "ArrowLeft") {
+        if (isTextInput) return;
+
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          // Keep native arrow behavior on focused sliders and dropdowns
+          if (tag === "SELECT" || (tag === "INPUT" && inputType === "range")) return;
           e.preventDefault();
-          stepMonth(-1);
-        } else if (e.key === "ArrowRight") {
-          e.preventDefault();
-          stepMonth(1);
-        } else if (e.key === "Delete") {
+          stepMonth(e.key === "ArrowLeft" ? -1 : 1);
+        } else if (e.key === "Delete" || e.key === "Backspace") {
           if (monthImages[state.currentMonth]) {
             e.preventDefault();
             clearCurrentImage();
@@ -2552,6 +2703,8 @@
         exportProjectBtn.title = tr.exportProjectTitle;
         importProjectBtn.textContent = tr.importProject;
         importProjectBtn.title = tr.importProjectTitle;
+        resetAllBtn.textContent = tr.resetAll;
+        resetAllBtn.title = tr.resetAllTitle;
         if (!projectStatus.classList.contains("is-error")) {
           projectStatus.textContent = tr.statusDefault;
         }
