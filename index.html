@@ -300,20 +300,28 @@
       gap: 8px;
     }
 
-    .gallery-thumb {
+    .gallery-thumb-item {
       position: relative;
       width: 56px;
       height: 56px;
+      flex-shrink: 0;
+    }
+
+    .gallery-thumb {
+      position: relative;
+      width: 100%;
+      height: 100%;
       border-radius: 6px;
       border: 2px solid #dcd6ca;
       overflow: hidden;
       cursor: pointer;
       padding: 0;
       background: #faf8f4;
+      display: block;
       transition: transform 0.12s ease, border-color 0.12s ease;
     }
 
-    .gallery-thumb:hover {
+    .gallery-thumb-item:hover .gallery-thumb {
       transform: translateY(-1px);
       border-color: #9A8F79;
     }
@@ -321,6 +329,48 @@
     .gallery-thumb.is-active {
       border-color: #363026;
       box-shadow: 0 0 0 2px rgba(110, 101, 82, 0.25);
+    }
+
+    .gallery-thumb-remove {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid #ffffff;
+      background: rgba(54, 48, 38, 0.9);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.12s ease, background 0.12s ease, transform 0.12s ease;
+      z-index: 2;
+    }
+
+    .gallery-thumb-item:hover .gallery-thumb-remove,
+    .gallery-thumb-item:focus-within .gallery-thumb-remove {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .gallery-thumb-remove:hover {
+      background: #B3261E;
+      transform: scale(1.1);
+    }
+
+    @media (hover: none) {
+      .gallery-thumb-remove {
+        opacity: 1;
+        pointer-events: auto;
+      }
     }
 
     .gallery-thumb img {
@@ -1029,7 +1079,7 @@
         <span id="bulkGalleryStatus">Click any image below to assign it to the current month.</span>
         <div class="toolbar-group">
           <button type="button" class="btn" id="autoAssignBtn" title="Assign gallery images in order from January to December">Auto-Assign Jan–Dec</button>
-          <button type="button" class="btn" id="clearGalleryBtn">Clear Gallery</button>
+          <button type="button" class="btn" id="clearGalleryBtn" title="Remove all photos from the gallery and all calendar months">Clear All Photos</button>
         </div>
       </div>
       <div class="bulk-gallery-grid" id="bulkGalleryGrid"></div>
@@ -1126,7 +1176,10 @@
             botanical: "Laurel Botanical",
             "beaded-filigree": "Beaded Filigree"
           },
-          galleryHint: "Click any image below to assign it to the current month.", autoAssign: "Auto-Assign Jan–Dec", clearGallery: "Clear Gallery",
+          galleryHint: "Click any image below to assign it to the current month.", autoAssign: "Auto-Assign Jan–Dec",
+          clearGallery: "Clear All Photos", clearGalleryTitle: "Remove all photos from the gallery and all calendar months",
+          clearGalleryConfirm: "Remove all photos from the gallery and from every calendar month? Dates, holidays, and frame settings will be kept.",
+          removeThumbTitle: "Remove from gallery and calendar", removeThumbAria: "Remove photo",
           previousTitle: "Previous month", nextTitle: "Next month", loadTitle: "Select up to 12+ images at once",
           photoTitle: "Click or drag & drop a photo", photoEmpty: "Add a photo for",
           photoPanTitle: "Drag to reposition photo · double-click to reset · drop a file to replace",
@@ -1197,7 +1250,10 @@
             botanical: "Alloro botanico",
             "beaded-filigree": "Filigrana perlata"
           },
-          galleryHint: "Fai clic su un'immagine qui sotto per assegnarla al mese corrente.", autoAssign: "Assegna gen–dic", clearGallery: "Svuota galleria",
+          galleryHint: "Fai clic su un'immagine qui sotto per assegnarla al mese corrente.", autoAssign: "Assegna gen–dic",
+          clearGallery: "Elimina tutte le foto", clearGalleryTitle: "Rimuovi tutte le foto dalla galleria e da tutti i mesi",
+          clearGalleryConfirm: "Rimuovere tutte le foto dalla galleria e da tutti i mesi del calendario? Date, festività e cornice resteranno invariate.",
+          removeThumbTitle: "Rimuovi dalla galleria e dal calendario", removeThumbAria: "Rimuovi foto",
           previousTitle: "Mese precedente", nextTitle: "Mese successivo", loadTitle: "Seleziona fino a 12 o più immagini",
           photoTitle: "Clicca o trascina una foto", photoEmpty: "Aggiungi una foto per",
           photoPanTitle: "Trascina per riposizionare · doppio clic per ripristinare · rilascia un file per sostituire",
@@ -1975,7 +2031,33 @@
       }
 
       /**
-       * Renders the bulk-uploaded thumbnail strip with month badges.
+       * Removes a photo from the gallery and clears it from any calendar month using it.
+       * Unassigned photos are simply removed from the gallery.
+       */
+      function removeGalleryItem(index) {
+        const target = uploadedGallery[index];
+        if (!target) return;
+        uploadedGallery.splice(index, 1);
+
+        let removedFromCalendar = false;
+        for (let m = 0; m < 12; m++) {
+          if (monthImages[m] === target.src) {
+            delete monthImages[m];
+            delete monthPhotoSettings[m];
+            removedFromCalendar = true;
+          }
+        }
+
+        hasUserModifiedMedia = true;
+        saveMedia();
+        renderSingleMonth();
+        if (removedFromCalendar && printAllContainer.childElementCount > 0) {
+          renderAllMonths();
+        }
+      }
+
+      /**
+       * Renders the bulk-uploaded thumbnail strip with month badges and remove buttons.
        */
       function renderGallery() {
         if (uploadedGallery.length === 0) {
@@ -1984,12 +2066,16 @@
           return;
         }
 
+        const tr = t();
         bulkGalleryWrap.style.display = "flex";
         const monthShort = MONTHS[state.currentMonth].slice(0, 3);
-        bulkGalleryStatus.textContent = `${uploadedGallery.length} ${t().assigned} ${monthShort}:`;
+        bulkGalleryStatus.textContent = `${uploadedGallery.length} ${tr.assigned} ${monthShort}:`;
 
         bulkGalleryGrid.innerHTML = "";
-        uploadedGallery.forEach((item) => {
+        uploadedGallery.forEach((item, idx) => {
+          const wrapper = document.createElement("div");
+          wrapper.className = "gallery-thumb-item";
+
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "gallery-thumb";
@@ -2020,7 +2106,20 @@
             renderSingleMonth();
           });
 
-          bulkGalleryGrid.appendChild(btn);
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "gallery-thumb-remove";
+          removeBtn.textContent = "×";
+          removeBtn.title = tr.removeThumbTitle;
+          removeBtn.setAttribute("aria-label", `${tr.removeThumbAria}: ${item.name}`);
+          removeBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            removeGalleryItem(idx);
+          });
+
+          wrapper.appendChild(btn);
+          wrapper.appendChild(removeBtn);
+          bulkGalleryGrid.appendChild(wrapper);
         });
       }
 
@@ -2043,7 +2142,10 @@
             newItems[idx] = { name: file.name, src: event.target.result };
             loadedCount++;
             if (loadedCount === files.length) {
-              uploadedGallery = uploadedGallery.concat(newItems);
+              const uniqueNew = newItems.filter(
+                (item) => !uploadedGallery.some((existing) => existing.src === item.src)
+              );
+              uploadedGallery = uploadedGallery.concat(uniqueNew);
               // Automatically fill empty months in order if no images are assigned yet
               if (Object.keys(monthImages).length === 0) {
                 uploadedGallery.slice(0, 12).forEach((item, mIdx) => {
@@ -2640,10 +2742,15 @@
       });
 
       clearGalleryBtn.addEventListener("click", () => {
+        if (uploadedGallery.length === 0 && Object.keys(monthImages).length === 0) return;
+        if (!window.confirm(t().clearGalleryConfirm)) return;
         uploadedGallery = [];
+        Object.keys(monthImages).forEach(k => delete monthImages[k]);
+        Object.keys(monthPhotoSettings).forEach(k => delete monthPhotoSettings[k]);
+        printAllContainer.innerHTML = "";
         hasUserModifiedMedia = true;
         saveMedia();
-        renderGallery();
+        renderSingleMonth();
       });
 
       // Print current month only
@@ -2739,6 +2846,7 @@
         redDatesInput.title = tr.redTitle;
         autoAssignBtn.textContent = tr.autoAssign;
         clearGalleryBtn.textContent = tr.clearGallery;
+        clearGalleryBtn.title = tr.clearGalleryTitle;
         bulkGalleryStatus.textContent = tr.galleryHint;
         document.querySelector(".toolbar").setAttribute("aria-label", language === "it" ? "Controlli calendario" : "Calendar controls");
         stickyMonthBar.title = language === "it" ? "Torna all'inizio del mese" : "Scroll to top of month";
